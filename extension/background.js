@@ -1,59 +1,88 @@
 const WS_URL = "ws://localhost:8000/ws/extension";
 let ws = null;
 let captureInterval = null;
-
-// ── Continuous streaming (Objective 1) ──────────────────────
-function connectWS() {
-  ws = new WebSocket(WS_URL);
-  ws.onopen  = () => console.log("WebSocket connected to backend");
-  ws.onclose = () => {
-    console.log("WS closed — reconnecting in 3s");
-    setTimeout(connectWS, 3000);
-  };
-  ws.onerror = (e) => console.error("WS error:", e);
-}
-
+let reconnectTimer = null;
+let isStreaming = false;
 let targetTabId = null;
 
+// ── Continuous streaming (Objective 1) ──────────────────────
+function clearReconnectTimer() {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+}
+
+function connectWS() {
+  if (!isStreaming) return;
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+    return;
+  }
+
+  clearReconnectTimer();
+  const socket = new WebSocket(WS_URL);
+  ws = socket;
+
+  socket.onopen = () => {
+    console.log("WebSocket connected to backend");
+  };
+
+  socket.onclose = () => {
+    if (ws === socket) {
+      ws = null;
+    }
+    if (isStreaming) {
+      console.log("WS closed unexpectedly — reconnecting in 3s");
+      clearReconnectTimer();
+      reconnectTimer = setTimeout(connectWS, 3000);
+    } else {
+      console.log("WS closed after STOP — reconnect cancelled");
+    }
+  };
+
+  socket.onerror = (e) => {
+    console.error("WS error:", e);
+  };
+}
+
+function isDashboardUrl(url) {
+  return Boolean(
+    url && (url.includes("localhost:8000") || url.includes("127.0.0.1:8000"))
+  );
+}
+
 async function captureAndSend() {
+  if (!isStreaming) return;
   try {
-    // If targetTabId was set when Start was clicked, find that window
     let windowId = null;
-    if (targetTabId) {
+    if (targetTabId !== null) {
       try {
         const targetTab = await chrome.tabs.get(targetTabId);
-        // If the target tab is active in its window, capture that window
-        if (targetTab && targetTab.active) {
+        if (targetTab && targetTab.active && !isDashboardUrl(targetTab.url)) {
           windowId = targetTab.windowId;
         }
       } catch (err) {
-        targetTabId = null; // Tab might have been closed
+        targetTabId = null;
       }
     }
 
-    // Otherwise, find the active tab that is NOT the dashboard (localhost:8000)
-    if (!windowId) {
+    if (windowId === null) {
       const tabs = await chrome.tabs.query({ active: true });
-      const carTab = tabs.find(t => t.url && !t.url.includes("localhost:8000") && !t.url.includes("127.0.0.1:8000"));
+      const carTab = tabs.find((t) => t.url && !isDashboardUrl(t.url));
       if (carTab) {
+        targetTabId = carTab.id;
         windowId = carTab.windowId;
-      } else if (tabs.length > 0) {
-        // Fallback: don't capture if user is solely looking at localhost:8000 dashboard to prevent infinite mirroring loop
-        if (tabs[0].url && (tabs[0].url.includes("localhost:8000") || tabs[0].url.includes("127.0.0.1:8000"))) {
-          return;
-        }
-        windowId = tabs[0].windowId;
+      } else {
+        return; // Prevent infinite mirroring loop when only dashboard is active
       }
     }
-
-    if (!windowId) return;
 
     const dataUrl = await chrome.tabs.captureVisibleTab(windowId, {
       format: "jpeg",
-      quality: 85
+      quality: 85,
     });
 
-    if (ws?.readyState === WebSocket.OPEN) {
+    if (isStreaming && ws?.readyState === WebSocket.OPEN) {
       ws.send(dataUrl);
     }
   } catch (e) {
@@ -61,22 +90,40 @@ async function captureAndSend() {
   }
 }
 
+function stopStreaming() {
+  isStreaming = false;
+  clearReconnectTimer();
+  if (captureInterval) {
+    clearInterval(captureInterval);
+    captureInterval = null;
+  }
+  targetTabId = null;
+  if (ws) {
+    const socketToClose = ws;
+    ws = null;
+    try {
+      socketToClose.close();
+    } catch (e) {
+      console.error("WS close error:", e);
+    }
+  }
+}
+
 chrome.runtime.onMessage.addListener(async (msg) => {
   if (msg.action === "START") {
-    // Capture the tab where user clicked Start
     const [currentTab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (currentTab && !currentTab.url?.includes("localhost:8000")) {
+    if (currentTab && !isDashboardUrl(currentTab.url)) {
       targetTabId = currentTab.id;
     }
+    isStreaming = true;
     connectWS();
-    if (captureInterval) clearInterval(captureInterval);
-    captureInterval = setInterval(captureAndSend, 1000); // 1 FPS
+    if (captureInterval) {
+      clearInterval(captureInterval);
+    }
+    captureInterval = setInterval(captureAndSend, 1000); // Single 1 FPS capture loop
   }
   if (msg.action === "STOP") {
-    if (captureInterval) clearInterval(captureInterval);
-    captureInterval = null;
-    targetTabId = null;
-    ws?.close();
+    stopStreaming();
   }
 });
 
@@ -85,20 +132,21 @@ chrome.runtime.onMessageExternal.addListener(
   async (message, sender, sendResponse) => {
     if (message.action === "CAPTURE_ONCE") {
       try {
-        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        const tabs = await chrome.tabs.query({ active: true });
+        const tab = tabs.find((t) => t.url && !isDashboardUrl(t.url)) || tabs[0];
         if (!tab) {
           sendResponse({ error: "No active tab found" });
           return true;
         }
         const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
           format: "jpeg",
-          quality: 85
+          quality: 85,
         });
         sendResponse({ image: dataUrl });
       } catch (e) {
         sendResponse({ error: e.message });
       }
     }
-    return true; // Keep message channel open for async response
+    return true;
   }
 );

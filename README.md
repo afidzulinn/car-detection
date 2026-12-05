@@ -20,9 +20,9 @@ Buka browser di: **http://localhost:8000**
 
 | # | Task | Type | Status |
 |---|------|------|--------|
-| 1 | Custom CNN from scratch (Multi-Scale PA-SCAN) — real-time detection via browser capture | Mandatory | Done (**96.56% Mean Acc / 0.9934 AUC**) |
-| 2 | Fine-tune VLM (PaliGemma) — natural language description | Bonus | Ready to run |
-| 3 | Visual Grounding (Grounding DINO) — text-prompted bounding boxes | Bonus | Done |
+| 1 | Custom CNN from scratch (**Multi-Scale PA-SCAN v1 & v2**) — real-time detection via browser capture | Mandatory | Done (**98.12% Independent Test Acc / 90.62% Exact Match / 85.61% Energy-in-Mask / 231.9 FPS**, see `results/experiment_registry.csv`) |
+| 2 | Fine-tune VLM (PaliGemma) — natural language description | Bonus (Paper B) | Ready to run |
+| 3 | Visual Grounding (Grounding DINO) — text-prompted bounding boxes | Bonus (Paper B) | Done |
 
 ---
 

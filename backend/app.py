@@ -1,47 +1,76 @@
-import io, base64, torch, asyncio, json
+import asyncio
+import base64
+import io
+import json
+import os
+import sys
+import uuid
 from pathlib import Path
-from PIL import Image
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from typing import Dict, Optional
+
+import numpy as np
+import torch
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from PIL import Image
 from pydantic import BaseModel
 from torchvision import transforms
-import numpy as np
-import sys
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT_DIR / "model"
-sys.path.insert(0, str(MODEL_DIR))
-from architecture import CarComponentCNN, LABELS, crop_car_roi, ROI_BOX_NORM
+if str(MODEL_DIR) not in sys.path:
+    sys.path.insert(0, str(MODEL_DIR))
+
+from architecture import LABELS, ROI_BOX_NORM, CarComponentCNN, crop_car_roi
 from change_detector import ChangeDetectorWrapper
 from decision_policy import confidence_of_predicted_class, predict_from_prob
 
-# ── Setup ────────────────────────────────────────────────────
+# ── Setup & Restricted CORS ──────────────────────────────────
+_default_origins = "http://localhost:8000,http://127.0.0.1:8000,http://localhost:3000,http://127.0.0.1:3000"
+ALLOWED_ORIGINS = [
+    o.strip() for o in os.getenv("ALLOWED_ORIGINS", _default_origins).split(",") if o.strip()
+]
+
 app = FastAPI(title="Car Component Detector API")
 app.add_middleware(
-    CORSMiddleware, allow_origins=["*"],
-    allow_methods=["*"], allow_headers=["*"]
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+_req_device = os.getenv("PASCAN_DEVICE", "").strip().lower()
+if _req_device in ("cpu", "cuda", "mps"):
+    DEVICE = _req_device
+else:
+    DEVICE = "cuda" if (torch.cuda.is_available() and torch.cuda.device_count() > 0) else "cpu"
 
-# Load CNN model & track mtime for live hot-reload
+# Load CNN model & track mtime for live hot-reload (never silently serve random weights)
 cnn_model = CarComponentCNN().to(DEVICE)
 ckpt = ROOT_DIR / "checkpoints" / "best_model.pt"
 thr_file = ROOT_DIR / "checkpoints" / "thresholds.json"
 _ckpt_mtime = 0.0
 _thr_mtime = 0.0
+_model_ready = False
 _opt_thresholds = [0.5] * len(LABELS)
 
-def _ensure_latest_weights():
-    global _ckpt_mtime, _thr_mtime, _opt_thresholds
+
+def _ensure_latest_weights() -> bool:
+    global _ckpt_mtime, _thr_mtime, _opt_thresholds, _model_ready
     if ckpt.exists():
         mtime = ckpt.stat().st_mtime
-        if mtime > _ckpt_mtime:
-            cnn_model.load_state_dict(torch.load(ckpt, map_location=DEVICE, weights_only=True))
+        if (not _model_ready) or (mtime > _ckpt_mtime):
+            state_dict = torch.load(ckpt, map_location=torch.device(DEVICE), weights_only=True)
+            cnn_model.load_state_dict(state_dict)
             cnn_model.eval()
             _ckpt_mtime = mtime
-            print(f"Model loaded from {ckpt}")
+            _model_ready = True
+            print(f"Model loaded from {ckpt} ({DEVICE})")
+    else:
+        _model_ready = False
+
     if thr_file.exists():
         t_mtime = thr_file.stat().st_mtime
         if t_mtime > _thr_mtime:
@@ -49,6 +78,16 @@ def _ensure_latest_weights():
                 t_map = json.load(f)
             _opt_thresholds = [float(t_map.get(l, 0.5)) for l in LABELS]
             _thr_mtime = t_mtime
+    return _model_ready
+
+
+def _require_model_ready():
+    if not _ensure_latest_weights():
+        raise HTTPException(
+            status_code=503,
+            detail=f"Model checkpoint not found at '{ckpt}'. Refusing inference with uninitialized weights.",
+        )
+
 
 _ensure_latest_weights()
 cnn_model.eval()
@@ -56,14 +95,58 @@ cnn_model.eval()
 preprocess = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
-    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
 ])
 
-# Global state broker
-latest_prediction: dict = {label: {"status": "unknown", "confidence": 0.0} for label in LABELS}
-previous_prediction: dict = {}
+
+def _empty_prediction() -> dict:
+    return {
+        label: {
+            "status": "unknown",
+            "confidence": 0.0,
+            "prob_open": 0.0,
+            "open_probability": 0.0,
+            "class_confidence": 0.0,
+            "predicted_confidence": 0.0,
+            "threshold": 0.5,
+        }
+        for label in LABELS
+    }
+
+
+# ── Per-Session / Per-Vehicle State Isolation ────────────────
+class SessionStateStore:
+    def __init__(self):
+        self._detectors: Dict[str, ChangeDetectorWrapper] = {}
+        self._latest: Dict[str, dict] = {}
+
+    def get_detector(self, session_id: str) -> ChangeDetectorWrapper:
+        det = self._detectors.get(session_id)
+        if det is None:
+            det = ChangeDetectorWrapper(cnn_model)
+            self._detectors[session_id] = det
+        return det
+
+    def get_latest(self, session_id: str) -> dict:
+        return self._latest.get(session_id, _empty_prediction())
+
+    def set_latest(self, session_id: str, pred: dict):
+        self._latest[session_id] = pred
+
+    def remove_session(self, session_id: str):
+        det = self._detectors.pop(session_id, None)
+        if det is not None:
+            det.reset()
+        self._latest.pop(session_id, None)
+
+    @property
+    def active_sessions(self) -> int:
+        return len(self._detectors)
+
+
+session_store = SessionStateStore()
 dashboard_clients: list[WebSocket] = []
-change_detector = ChangeDetectorWrapper(cnn_model)
+
 
 # ── Utilities ────────────────────────────────────────────────
 def decode_image(b64_str: str) -> Image.Image:
@@ -71,48 +154,64 @@ def decode_image(b64_str: str) -> Image.Image:
         b64_str = b64_str.split(",")[1]
     return Image.open(io.BytesIO(base64.b64decode(b64_str))).convert("RGB")
 
+
 def image_to_tensor(img: Image.Image) -> torch.Tensor:
     return preprocess(crop_car_roi(img)).unsqueeze(0).to(DEVICE)
 
-def run_cnn_inference(img: Image.Image, threshold=None) -> dict:
-    _ensure_latest_weights()
+
+def _format_component_output(pred_open: int, prob_open: float, threshold: float) -> dict:
+    cls_conf = confidence_of_predicted_class(prob_open, pred_open)
+    return {
+        "status": "open" if pred_open else "closed",
+        "confidence": float(prob_open),
+        "prob_open": float(prob_open),
+        "open_probability": float(prob_open),
+        "class_confidence": float(cls_conf),
+        "predicted_confidence": float(cls_conf),
+        "threshold": float(threshold),
+    }
+
+
+def run_cnn_inference(img: Image.Image, threshold: Optional[float] = None) -> dict:
+    _require_model_ready()
     tensor = image_to_tensor(img)
     with torch.no_grad():
         logits = cnn_model(tensor)
-        probs  = torch.sigmoid(logits).squeeze().cpu().numpy()
+        probs = torch.sigmoid(logits).squeeze().cpu().numpy()
     thrs = [threshold] * len(LABELS) if threshold is not None else _opt_thresholds
     preds = [predict_from_prob(float(probs[i]), thrs[i]) for i in range(len(LABELS))]
     return {
-        LABELS[i]: {
-            "status": "open" if preds[i] else "closed",
-            "confidence": float(probs[i]),
-            "prob_open": float(probs[i]),
-            "class_confidence": confidence_of_predicted_class(float(probs[i]), preds[i]),
-            "threshold": float(thrs[i]),
-        }
+        LABELS[i]: _format_component_output(preds[i], float(probs[i]), float(thrs[i]))
         for i in range(len(LABELS))
     }
 
-def run_smoothed_inference(img: Image.Image) -> tuple[dict, list]:
+
+def run_smoothed_inference(img: Image.Image, session_id: str = "default") -> tuple[dict, list]:
+    _require_model_ready()
+    detector = session_store.get_detector(session_id)
     tensor = image_to_tensor(img)
-    confirmed_state, changed_labels, avg_probs = change_detector.update(tensor)
+    confirmed_state, changed_labels, avg_probs = detector.update(tensor)
     prediction = {
-        LABELS[i]: {
-            "status": "open" if confirmed_state[i] else "closed",
-            "confidence": float(avg_probs[i]),
-        }
+        LABELS[i]: _format_component_output(
+            int(confirmed_state[i]),
+            float(avg_probs[i]),
+            float(_opt_thresholds[i]),
+        )
         for i in range(len(LABELS))
     }
     return prediction, [
         LABELS[c] if isinstance(c, int) else c for c in changed_labels
     ]
 
+
 def detect_changes(old: dict, new: dict) -> list:
     changed = []
     for label in LABELS:
-        if old and old.get(label, {}).get("status") != new[label]["status"]:
+        old_status = old.get(label, {}).get("status") if old else None
+        if old_status and old_status != "unknown" and old_status != new[label]["status"]:
             changed.append(label)
     return changed
+
 
 async def broadcast_to_dashboards(payload: dict):
     disconnected = []
@@ -122,28 +221,36 @@ async def broadcast_to_dashboards(payload: dict):
         except Exception:
             disconnected.append(client)
     for c in disconnected:
-        dashboard_clients.remove(c)
+        if c in dashboard_clients:
+            dashboard_clients.remove(c)
 
 
-# ── Objective 1: Extension WebSocket ─────────────────────────
+# ── Objective 1: Extension WebSocket (Per-Session Isolated) ──
 @app.websocket("/ws/extension")
-async def extension_ws(ws: WebSocket):
-    """Receives frames from Chrome Extension."""
-    global latest_prediction, previous_prediction
+async def extension_ws(ws: WebSocket, vehicle_id: Optional[str] = Query(default=None)):
+    """Receives frames from Chrome Extension with isolated per-session temporal state."""
     await ws.accept()
-    change_detector.reset()
-    print("Extension connected")
+    if not _ensure_latest_weights():
+        await ws.send_json({"error": "Model checkpoint not loaded; refusing random-weight inference."})
+        await ws.close(code=1013)
+        return
+
+    session_id = vehicle_id or f"ext_{uuid.uuid4().hex[:8]}"
+    detector = session_store.get_detector(session_id)
+    detector.reset()
+    print(f"Extension connected (session={session_id})")
     try:
         while True:
             b64_frame = await ws.receive_text()
             img = decode_image(b64_frame)
             t0 = asyncio.get_event_loop().time()
-            new_pred, changed = run_smoothed_inference(img)
+            new_pred, changed = run_smoothed_inference(img, session_id=session_id)
             infer_ms = round((asyncio.get_event_loop().time() - t0) * 1000.0, 2)
-            previous_prediction = {**latest_prediction}
-            latest_prediction = new_pred
+            session_store.set_latest(session_id, new_pred)
+            session_store.set_latest("default", new_pred)
             img_src = b64_frame if b64_frame.startswith("data:") else f"data:image/jpeg;base64,{b64_frame}"
             payload = {
+                "session_id": session_id,
                 "predictions": new_pred,
                 "changed_components": changed,
                 "timestamp": asyncio.get_event_loop().time(),
@@ -153,8 +260,8 @@ async def extension_ws(ws: WebSocket):
             }
             await broadcast_to_dashboards(payload)
     except WebSocketDisconnect:
-        change_detector.reset()
-        print("Extension disconnected")
+        session_store.remove_session(session_id)
+        print(f"Extension disconnected (session={session_id})")
 
 
 # ── Objective 1: Dashboard WebSocket ─────────────────────────
@@ -163,7 +270,11 @@ async def dashboard_ws(ws: WebSocket):
     """Sends predictions to dashboard frontend."""
     await ws.accept()
     dashboard_clients.append(ws)
-    await ws.send_json({"predictions": latest_prediction, "changed_components": [], "timestamp": 0})
+    await ws.send_json({
+        "predictions": session_store.get_latest("default"),
+        "changed_components": [],
+        "timestamp": 0,
+    })
     try:
         while True:
             await asyncio.sleep(30)
@@ -177,20 +288,21 @@ async def dashboard_ws(ws: WebSocket):
 class InspectRequest(BaseModel):
     image_b64: str
     filename: str = ""
+    vehicle_id: str = "default"
+
 
 @app.post("/api/cnn/predict")
 async def cnn_predict(req: InspectRequest):
-    global latest_prediction, previous_prediction
+    _require_model_ready()
     try:
         img = decode_image(req.image_b64)
         t0 = asyncio.get_event_loop().time()
         pred = run_cnn_inference(img)
         infer_ms = round((asyncio.get_event_loop().time() - t0) * 1000.0, 2)
-        changed = detect_changes(latest_prediction, pred)
-        previous_prediction = {**latest_prediction}
-        latest_prediction = pred
+        prev = session_store.get_latest(req.vehicle_id)
+        changed = detect_changes(prev, pred)
+        session_store.set_latest(req.vehicle_id, pred)
 
-        # Match ground truth if filename exists in annotations.json
         gt = None
         angle = None
         elevation = None
@@ -209,6 +321,7 @@ async def cnn_predict(req: InspectRequest):
 
         return {
             "success": True,
+            "vehicle_id": req.vehicle_id,
             "sample_file": req.filename or "uploaded_frame.jpg",
             "angle": angle,
             "elevation": elevation,
@@ -218,6 +331,8 @@ async def cnn_predict(req: InspectRequest):
             "inference_ms": infer_ms,
             "roi_norm": list(ROI_BOX_NORM),
         }
+    except HTTPException:
+        raise
     except Exception as e:
         return {"success": False, "error": str(e)}
 
@@ -226,14 +341,18 @@ async def cnn_predict(req: InspectRequest):
 class ImageRequest(BaseModel):
     image_b64: str
 
+
 @app.post("/api/vlm/describe")
 async def vlm_describe(req: ImageRequest):
     try:
         img = decode_image(req.image_b64)
         description = run_vlm_inference(img)
         return {"description": description, "success": True}
+    except HTTPException:
+        raise
     except Exception as e:
         return {"description": f"Error: {str(e)}", "success": False}
+
 
 def run_vlm_inference(img: Image.Image) -> str:
     try:
@@ -242,11 +361,11 @@ def run_vlm_inference(img: Image.Image) -> str:
     except ImportError:
         pred = run_cnn_inference(img)
         name_map = {
-            "front_left_door":  "front left door",
+            "front_left_door": "front left door",
             "front_right_door": "front right door",
-            "rear_left_door":   "rear left door",
-            "rear_right_door":  "rear right door",
-            "hood":             "hood"
+            "rear_left_door": "rear left door",
+            "rear_right_door": "rear right door",
+            "hood": "hood",
         }
         parts = [f"{name_map[label]} is {result['status']}" for label, result in pred.items()]
         return "The car has the following states: " + ", ".join(parts) + "."
@@ -257,6 +376,7 @@ class GroundingRequest(BaseModel):
     image_b64: str
     prompt: str
 
+
 @app.post("/api/grounding/locate")
 async def grounding_locate(req: GroundingRequest):
     try:
@@ -266,7 +386,9 @@ async def grounding_locate(req: GroundingRequest):
     except Exception as e:
         return {"success": False, "error": str(e)}
 
+
 _grounding_model = None
+
 
 def get_grounding_model():
     global _grounding_model
@@ -288,15 +410,13 @@ def get_grounding_model():
         if not weights_path.exists():
             weights_path = Path("weights/groundingdino_swint_ogc.pth")
 
-        _grounding_model = load_model(
-            str(config_path),
-            str(weights_path)
-        )
+        _grounding_model = load_model(str(config_path), str(weights_path))
     return _grounding_model
+
 
 def run_grounding_inference(img: Image.Image, prompt: str):
     import cv2
-    from groundingdino.util.inference import predict, annotate
+    from groundingdino.util.inference import annotate, predict
 
     img_np = np.array(img)
     prompt_clean = prompt.strip().rstrip(".") + " ."
@@ -307,7 +427,7 @@ def run_grounding_inference(img: Image.Image, prompt: str):
         image=torch.from_numpy(img_np).permute(2, 0, 1).float() / 255.0,
         caption=prompt_clean,
         box_threshold=0.35,
-        text_threshold=0.25
+        text_threshold=0.25,
     )
 
     annotated = annotate(image_source=img_np, boxes=boxes, logits=logits, phrases=phrases)
@@ -319,24 +439,29 @@ def run_grounding_inference(img: Image.Image, prompt: str):
 # ── Health Check & Live Demo Simulator ───────────────────────
 @app.get("/health")
 def health():
+    ready = _ensure_latest_weights()
     return {
-        "status": "ok",
+        "status": "ok" if ready else "degraded",
+        "ready": ready,
         "device": DEVICE,
         "dashboard_clients": len(dashboard_clients),
-        "model_loaded": ckpt.exists()
+        "active_extension_sessions": session_store.active_sessions,
+        "model_loaded": ready,
     }
 
 
 _demo_cursor = 0
 
+
 @app.post("/api/demo/sample")
-async def demo_sample(direction: str = "next", elevation: str = "all"):
+async def demo_sample(direction: str = "next", elevation: str = "all", vehicle_id: str = "simulator"):
     """
     Feeds a real 3D car sample from dataset/raw through the PA-SCAN pipeline,
     broadcasts the prediction over /ws/dashboard, and returns high-clarity preview + ground truth.
-    Supports optional query params: direction ('next' | 'prev') and elevation ('all' | 'mid' | 'high' | 'top').
     """
-    global _demo_cursor, latest_prediction, previous_prediction
+    global _demo_cursor
+    _require_model_ready()
+
     raw_dir = ROOT_DIR / "dataset" / "raw"
     ann_file = raw_dir / "annotations.json"
     if not ann_file.exists():
@@ -358,19 +483,20 @@ async def demo_sample(direction: str = "next", elevation: str = "all"):
     img_path = raw_dir / Path(item["file"]).name
     img = Image.open(img_path).convert("RGB")
 
-    # Single-frame inference + latency measurement
     t0 = asyncio.get_event_loop().time()
     pred = run_cnn_inference(img)
     infer_ms = round((asyncio.get_event_loop().time() - t0) * 1000.0, 2)
-    changed = detect_changes(latest_prediction, pred)
-    previous_prediction = {**latest_prediction}
-    latest_prediction = pred
+    prev = session_store.get_latest(vehicle_id)
+    changed = detect_changes(prev, pred)
+    session_store.set_latest(vehicle_id, pred)
+    session_store.set_latest("default", pred)
 
     buf = io.BytesIO()
     img.save(buf, format="JPEG", quality=95)
     b64_img = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("utf-8")
 
     payload = {
+        "session_id": vehicle_id,
         "predictions": pred,
         "changed_components": changed,
         "timestamp": asyncio.get_event_loop().time(),
@@ -401,4 +527,3 @@ async def demo_sample(direction: str = "next", elevation: str = "all"):
 FRONTEND_DIR = ROOT_DIR / "frontend"
 if FRONTEND_DIR.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
-

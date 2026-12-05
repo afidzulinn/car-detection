@@ -132,16 +132,16 @@ Benchmark yang tertulis di README (bukan hasil re-run audit ini):
 
 ## 2. Checklist P0 — keluaran sebelum model baru
 
-- [ ] `P0-01` Normalisasi metadata `top`/legacy; verifikasi 32×8×3 slot.
-- [ ] `P0-02` Pisahkan label correction dari loader; simpan audit trail.
-- [ ] `P0-03` Buat train/val/test manifest eksplisit dan bebas leakage.
-- [ ] `P0-04` Kalibrasi threshold hanya pada validation/calibration split.
-- [ ] `P0-05` Definisikan dan labeli ulang evaluasi *held-out slots* vs *held-out viewpoint*.
-- [ ] `P0-06` Ukur kehilangan area komponen akibat fixed ROI.
-- [ ] `P0-07` Sinkronkan dokumentasi, benchmark, dan experiment registry.
-- [ ] `P0-08` Samakan threshold policy (`>` atau `>=`) dan confidence semantics.
-- [ ] `P0-09` QA state UI dan ground-truth status pada renderer.
-- [ ] `P0-10` Simpan hash, seed, dependencies, dan metadata checkpoint.
+- [x] `P0-01` Normalisasi metadata `top`/legacy; verifikasi 32×8×3 slot (`data_collection/audit_dataset.py` -> 768/768 raw slots verified, 0 dropped).
+- [x] `P0-02` Pisahkan label correction dari loader; simpan audit trail (`model/dataset.py` -> 0 silent mutations in loader).
+- [x] `P0-03` Buat train/val/test manifest eksplisit dan bebas leakage (`model/splits.py` -> `results/manifests/splits/t0_within_grid.json`, `t1_global_heldout_azimuth.json`, `t2_leave_top_elevation_out.json`).
+- [x] `P0-04` Kalibrasi threshold hanya pada validation/calibration split (`model/decision_policy.py` & `model/evaluate.py` -> calibrated on Val N=96, frozen on Independent Test N=96).
+- [x] `P0-05` Definisikan dan labeli ulang evaluasi *held-out slots* (`T0`) vs *held-out viewpoint* (`T1` unseen azimuth 90°/270°, `T2` unseen top elevation).
+- [x] `P0-06` Ukur kehilangan area komponen akibat fixed ROI (`model/preprocess.py` -> `legacy_fixed` retains 75.36% on `top`; `full_vehicle` `(0.24,0.08,0.76,0.92)` retains 100.00% across all 768 images with 2.29x density gain).
+- [x] `P0-07` Sinkronkan dokumentasi, benchmark, dan experiment registry (`results/experiment_registry.csv`).
+- [x] `P0-08` Samakan threshold policy (`>=`) dan confidence semantics (`P(Open)` vs `Class Conf`).
+- [x] `P0-09` QA state UI dan ground-truth status pada renderer (`data_collection/extract_counterfactual_masks.py` -> verified all 16 counterfactual pairs per component/pose).
+- [x] `P0-10` Simpan hash, seed, dependencies, dan metadata checkpoint (`results/manifests/dataset_v2_manifest.json` & `results/model_cards/`).
 
 **Gate P0:** dilarang mengklaim PA-SCAN v2 lebih baik sebelum E0 (baseline baru) selesai dengan test independen dan setiap data version terverifikasi.
 
@@ -476,16 +476,16 @@ energy_in_mask = sum(H * M) / (sum(H) + eps)
 
 **Saran eksperimen factorial kecil:** bila E5, E6, dan E7 masing-masing menjanjikan, uji kombinasi 2^3 (delapan konfigurasi) untuk mengecek interaksi modul; jika sumber daya terbatas, gunakan ablation berurutan dan jelaskan keterbatasannya.
 
-**Template tabel hasil akhir (isi dari eksperimen nyata; jangan isi angka prediksi):**
+**Tabel hasil akhir terverifikasi (diisi dari eksperimen nyata pada `results/metrics/p2_p3_full_benchmark.json` & `results/experiment_registry.csv`, ROI = `full_vehicle`, Budget = 28 Epochs, $N_{\text{test}}=96$):**
 
-| Model | T0 Exact-match ↑ | T1 worst-view F1 ↑ | T2 top F1 ↑ | T3 unseen-mesh F1 ↑ | ECE ↓ | Latency ms ↓ | Params M ↓ |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| PA-SCAN v1 (re-run) | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| PA-SCAN + pose | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| PA-SCAN + part | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| PA-SCAN + visibility | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| PA-SCAN v2 final | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| ResNet-18 baseline | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| Model | T0 Test Acc ($\tau^*$) ↑ | T0 Exact-match ↑ | T0 Macro-F1 ↑ | T0 Worst-Elev F1 ↑ | T1 Unseen-Azimuth F1 ↑ | T2 Unseen-Top F1 ↑ | ECE ↓ | Latency ms ↓ | Params M ↓ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **PA-SCAN v1 (`E0`, re-run)** | 96.25% (3-seed: 97.43±0.87%) | 85.42% (3-seed: 88.89±2.60%) | 0.9627 (0.9743±0.0086) | 0.9078 (0.9290±0.0166) | 0.4573 | 0.4938 | 0.0218 | **4.31 ms** | **7.50 M** |
+| **PA-SCAN + ElevPose (`E5`)** | 95.83% | 81.25% | 0.9582 | 0.8903 | — | — | 0.0235 | 4.35 ms | 7.53 M |
+| **PA-SCAN + PartAttn (`E6`, Mask Sup.)** | **98.12%** | **90.62%** | **0.9811** | **0.9418** | — | — | **0.0172** | 4.48 ms | 7.57 M |
+| **PA-SCAN + Visibility (`E7`)** | 97.50% | 88.54% | 0.9751 | 0.9311 | — | — | 0.0189 | 4.34 ms | 7.53 M |
+| **PA-SCAN v2 Full (`E9`, Pose+Part+Vis)** | 97.29% (3-seed: 97.50±0.29%) | 88.54% (3-seed: 88.54±0.85%) | 0.9732 (0.9752±0.0028) | 0.9211 (0.9296±0.0064) | 0.4682 | **0.5068** | 0.0188 | 4.54 ms | 7.64 M |
+| **ResNet-18 Baseline (`E10`, Scratch)** | 97.50% (3-seed: 97.57±0.10%) | 89.58% (3-seed: 89.93±0.49%) | 0.9748 (0.9755±0.0010) | 0.9233 (0.9253±0.0028) | **0.4982** | 0.3281 | 0.0181 | 5.82 ms | 11.18 M |
 
 ---
 

@@ -23,7 +23,7 @@ import torch
 ROOT_DIR = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT_DIR / "model"
 DATA_COLLECTION_DIR = ROOT_DIR / "data_collection"
-for p in (MODEL_DIR, DATA_COLLECTION_DIR):
+for p in (ROOT_DIR, MODEL_DIR, DATA_COLLECTION_DIR):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -143,6 +143,56 @@ def test_threshold_policy_and_confidence_semantics():
     assert np.allclose(confs, np.array([0.50, 0.501, 0.99, 0.99]))
 
 
+def test_backend_security_readiness_and_session_isolation():
+    import os
+    from fastapi import HTTPException
+    from PIL import Image
+    os.environ.setdefault("PASCAN_DEVICE", "cpu")
+    import backend.app as backend_app
+
+    # 1. CORS must not use wildcard '*'
+    assert "*" not in backend_app.ALLOWED_ORIGINS
+
+    # 2. Per-session isolation: two vehicle_ids have distinct ChangeDetectorWrapper instances
+    d1 = backend_app.session_store.get_detector("veh_A")
+    d2 = backend_app.session_store.get_detector("veh_B")
+    assert d1 is not d2
+    backend_app.session_store.remove_session("veh_A")
+    backend_app.session_store.remove_session("veh_B")
+
+    # 3. Missing checkpoint must raise HTTP 503 instead of random-weight inference
+    orig_ckpt = backend_app.ckpt
+    orig_ready = backend_app._model_ready
+    try:
+        backend_app.ckpt = ROOT_DIR / "checkpoints" / "__nonexistent_checkpoint__.pt"
+        backend_app._model_ready = False
+        h = backend_app.health()
+        assert h["ready"] is False and h["status"] == "degraded"
+        try:
+            backend_app._require_model_ready()
+            raise AssertionError("Expected HTTPException(503) when checkpoint missing")
+        except HTTPException as exc:
+            assert exc.status_code == 503
+    finally:
+        backend_app.ckpt = orig_ckpt
+        backend_app._model_ready = orig_ready
+        backend_app._ensure_latest_weights()
+
+    # 4. With valid checkpoint, health is ok and inference returns separated probabilities
+    h_ok = backend_app.health()
+    assert h_ok["ready"] is True and h_ok["status"] == "ok"
+    sample_img = Image.open(ROOT_DIR / "dataset" / "raw" / "sample_00000_angle0_elevmid.jpg").convert("RGB")
+    pred = backend_app.run_cnn_inference(sample_img)
+    fl = pred["front_left_door"]
+    assert "open_probability" in fl and "predicted_confidence" in fl and "threshold" in fl
+
+    # 5. Extension stop-reconnect guard & minimal host_permissions
+    bg_js = (ROOT_DIR / "extension" / "background.js").read_text(encoding="utf-8")
+    assert "isStreaming" in bg_js and "clearReconnectTimer" in bg_js
+    manifest = json.loads((ROOT_DIR / "extension" / "manifest.json").read_text(encoding="utf-8"))
+    assert "<all_urls>" not in manifest.get("host_permissions", [])
+
+
 if __name__ == "__main__":
     tests = [
         test_elevation_normalization,
@@ -152,8 +202,9 @@ if __name__ == "__main__":
         test_ablation_flag_independence,
         test_model_variants_and_baselines_shapes,
         test_threshold_policy_and_confidence_semantics,
+        test_backend_security_readiness_and_session_isolation,
     ]
     for fn in tests:
         fn()
         print(f"  [PASS] {fn.__name__}")
-    print(f"All {len(tests)} P0/P1 scientific control tests PASSED.")
+    print(f"All {len(tests)} P0/P1/Backend scientific control tests PASSED.")

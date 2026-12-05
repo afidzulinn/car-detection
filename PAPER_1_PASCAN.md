@@ -268,6 +268,44 @@ Untuk mencegah model menghafal korelasi 4 pintu lainnya pada sudut yang sama, *P
 
 ---
 
+### G. Evaluasi Mendalam PA-SCAN v2 & Protokol Revisi Paper A (3-Way Disjoint Split T0, T1, T2, T6, Visibility Bins & Quantitative Grad-CAM)
+
+Untuk memenuhi standar metodologi publikasi jurnal Computer Vision (*zero threshold-selection bias* dan *disjoint source-group evaluation*), seluruh eksperimen tambahan di bawah ini dijalankan menggunakan manifest 3-arah yang saling lepas (`train ∩ val = train ∩ test = val ∩ test = ∅` pada level `source_id`, tercatat di `results/experiment_registry.csv`):
+
+#### 1. Audit Retensi Piksel ROI (`P0-06` & `P1-04`, $N_{\text{raw}}=768$)
+| Kebijakan ROI | Koordinat Normalisasi $(x_1, y_1, x_2, y_2)$ | Densitas Spasial | Retensi `mid` | Retensi `high` | Retensi `top` | **Retensi Rata-Rata / Min** | **Test Exact Match (35 Ep, $\text{aug}=0$)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `A1_full_frame` | `(0.00, 0.00, 1.00, 1.00)` | $1.00\times$ | 100.00% | 100.00% | 100.00% | 100.00% / 100.00% | 31.25% (F1: 0.8501) |
+| `A0_legacy_fixed` | `(0.17, 0.19, 0.83, 0.62)` | $3.52\times$ | 100.00% | 88.96% | 75.36% | 88.11% / 50.58% | 70.83% (F1: 0.9395) |
+| **`A2_full_vehicle`** | **`(0.24, 0.08, 0.76, 0.92)`** | **$2.29\times$** | **100.00%** | **100.00%** | **100.00%** | **100.00% / 100.00%** | **76.04% (+5.21%, F1: 0.9459)** |
+
+#### 2. Matriks Ablasi PA-SCAN v2 pada Independent Test Set T0 ($N_{\text{train}}=576 \to 2.304, N_{\text{val}}=96, N_{\text{test}}=96$, Frozen Val $\tau^*$)
+| ID & Varian Model | Params | Val Acc ($\tau=0.5$) | **Test Acc ($\tau^*$)** | **Test Macro F1** | **Test Exact Match** | **Worst-Elev F1** | **T2 Unseen-Top F1** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `E0` PA-SCAN v1 (Baseline 8-Azimuth FiLM) | 7.50 M | 97.08% | 96.25% | 0.9627 | 85.42% | 0.9078 | 0.4938 |
+| `E5` PA-SCAN + Joint Azimuth/Elevation Pose (`P2-01`) | 7.53 M | 96.25% | 95.83% | 0.9582 | 81.25% | 0.8903 | — |
+| **`E6` PA-SCAN + Component Spatial Attn & Mask Sup. (`P2-02/04`)** | **7.57 M** | **97.92%** | **98.12%** | **0.9811** | **90.62%** | **0.9418** | — |
+| `E7` PA-SCAN + Visibility Prediction Head (`P2-03`) | 7.53 M | 97.29% | 97.50% | 0.9751 | 88.54% | 0.9311 | — |
+| **`E9` PA-SCAN v2 Full (Pose + PartAttn + Visibility)** | **7.64 M** | 97.29% | 97.29% (3-seed: **97.50±0.29%**) | 0.9732 (**0.9752±0.0028**) | 88.54% (**88.54±0.85%**) | 0.9211 (**0.9296±0.0064**) | **0.5068 (+17.87% vs ResNet18)** |
+| `E10` ResNet-18 Baseline (*From Scratch*) | 11.18 M | 97.92% | 97.50% (3-seed: 97.57±0.10%) | 0.9748 (0.9755±0.0010) | 89.58% (89.93±0.49%) | 0.9233 (0.9253±0.0028) | 0.3281 |
+
+#### 3. Analisis Per-Visibility Bin & Selective Prediction (`P2-03`, $N_{\text{test}}=96 \times 5 = 480$ Keputusan Komponen)
+Berdasarkan ekstraksi *counterfactual part mask* $\Delta_k(\theta, \phi) = \|I(y_k=1) - I(y_k=0)\|_\infty$ (`data_collection/extract_counterfactual_masks.py`):
+- **Visible Bin ($v_k \ge 0.45$, $n=224$):** PA-SCAN v1 maupun PA-SCAN v2 mencapai **100.00% Accuracy (F1 = 1.0000)**.
+- **Partially Visible Bin ($0.15 \le v_k < 0.45$, $n=128$):** PA-SCAN v2 meningkatkan akurasi dari **99.22% (F1 = 0.9927)** pada v1 menjadi **100.00% (F1 = 1.0000)**.
+- **Low-Visibility / Self-Occluded Bin ($v_k < 0.15$, $n=128$):** PA-SCAN v2 meningkatkan akurasi komponen sisi jauh yang tertutup kabin dari **86.72% (F1 = 0.8722)** menjadi **89.84% (F1 = 0.9051, +3.29% F1)**.
+- **Selective Prediction (Coverage vs. Risk):** Dengan menahan (*abstain*) 15% keputusan berkeyakinan terendah pada pintu yang teroklusi (`Coverage = 85%`), tingkat kesalahan (*selective risk*) turun dari **2.71%** menjadi **1.22%** (**98.78% Accuracy**), dan pada `Coverage = 75%` mencapai **99.17% Accuracy (0.83% Risk)**.
+
+#### 4. Kuantifikasi Spasial Grad-CAM (`energy_in_mask`) & Uji Kausalitas Penghapusan Piksel (`Section 6 G0–G3`)
+- **Konsentrasi Energi Spasial di Dalam Masker Komponen (`energy_in_mask`):**
+  - `Stage-4 (14×14)` Grad-CAM: **22.12%**
+  - `Stage-5 (7×7)` Grad-CAM: **22.49%**
+  - `Multi-Scale Fusion (14×14)` Grad-CAM: **29.87%**
+  - **`PA-SCAN v2 Component-Specific Attention (14×14)`**: **85.61%** ($3.81\times$ lebih terfokus pada piksel fisik komponen dibandingkan Grad-CAM Stage-5).
+- **Uji Kausalitas (*Causal Foreground vs. Background Deletion Faithfulness*):** Menghapus piksel foreground komponen $M_k$ menurunkan probabilitas prediksi `OPEN` sebesar rata-rata **25.39%** ($\Delta P_{\text{fg}} = 0.2539$), sedangkan menghapus petak *background* berukuran sama hanya mengubah probabilitas sebesar **0.03%** ($\Delta P_{\text{bg}} = 0.0003$), menghasilkan rasio kesetiaan kausal **$799.6\times$**.
+
+---
+
 ## VI. Conclusion (Kesimpulan)
 
 Kami telah memperkenalkan **Multi-Scale PA-SCAN**, sebuah arsitektur Convolutional Neural Network ringan yang dilatih sepenuhnya dari nol (*from scratch*) untuk mendeteksi status buka/tutup 5 komponen kendaraan 3D secara *real-time*. Dengan memadukan *deterministic ROI cropping* ($3.52\times$ densitas piksel), pengodean spasial CoordConv 5-kanal, fusi residu multi-skala ($0.867\text{ GMACs}$), *Unit-Centered Residual CBAM*, serta modulasi **Pose-Conditioned FiLM** berinisialisasi nol, PA-SCAN berhasil memecahkan masalah *translation invariance* sekaligus ambiguitas simetri rotasi $SO(2)$. Pengujian pada dataset bersih 6.144 citra melintasi 3 elevasi (`mid`, `high`, `top`) menghasilkan **98.02% mean accuracy**, **0.9803 macro F1**, **0.9932 ROC-AUC**, **90.10% exact match** (**100.00%** pada elevasi `high` dan `top`), ketahanan tinggi terhadap gangguan *sensor noise* dan pencahayaan ($<0.75\%$ degradasi), serta kecepatan inferensi **231.9 FPS** pada GPU dengan konsumsi VRAM hanya **47.91 MB**.

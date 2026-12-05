@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 340" width="980" height="340" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="340" fill="#ffffff"/>
+
+  <!-- Section Group Backgrounds -->
+  <rect x="10" y="14" width="165" height="312" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="92" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">1. Classical ROI &amp; Coords</text>
+
+  <rect x="188" y="14" width="235" height="312" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="305" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">2. Multi-Scale Residual Backbone</text>
+
+  <rect x="436" y="14" width="320" height="312" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="596" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">3. Pose-Conditioned FiLM + Part Attention</text>
+
+  <rect x="769" y="14" width="201" height="312" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.2"/>
+  <text x="869" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">4. Disentangled Heads &amp; Loss</text>
+
+  <!-- Stage 1 Blocks -->
+  <rect x="24" y="54" width="137" height="54" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+  <text x="92" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Full-Vehicle ROI</text>
+  <text x="92" y="88" text-anchor="middle" font-size="8.5" fill="#475569">(0.24, 0.08, 0.76, 0.92)</text>
+  <text x="92" y="100" text-anchor="middle" font-size="8" fill="#047857">100% Ret. | 2.29x Density</text>
+
+  <rect x="24" y="138" width="137" height="54" rx="5" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
+  <text x="92" y="158" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">5-Ch CoordConv</text>
+  <text x="92" y="172" text-anchor="middle" font-size="8.5" fill="#334155">Concat(R, G, B, X, Y)</text>
+  <text x="92" y="184" text-anchor="middle" font-size="8" fill="#475569">5 x 224 x 224</text>
+
+  <rect x="24" y="226" width="137" height="78" rx="5" fill="#ffffff" stroke="#64748b" stroke-dasharray="4,2" stroke-width="1.2"/>
+  <text x="92" y="244" text-anchor="middle" font-size="9.2" font-weight="700" fill="#334155">Training-Only Oracle</text>
+  <text x="92" y="258" text-anchor="middle" font-size="8.2" fill="#475569">Counterfactual Diff</text>
+  <text x="92" y="271" text-anchor="middle" font-size="8.2" fill="#475569">M_k (14x14) &amp; vis v_k</text>
+  <text x="92" y="285" text-anchor="middle" font-size="7.8" font-style="italic" fill="#b45309">(Zero Inference Overhead)</text>
+
+  <line x1="92" y1="108" x2="92" y2="136" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <!-- Stage 2 Blocks -->
+  <rect x="202" y="54" width="206" height="54" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="305" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">Stages 1-4: Strided ResBlocks</text>
+  <text x="305" y="87" text-anchor="middle" font-size="8.5" fill="#1e40af">32 -> 64 -> 128 -> 256 ch (s=2)</text>
+  <text x="305" y="100" text-anchor="middle" font-size="8.2" fill="#334155">F4: 256 x 14 x 14</text>
+
+  <rect x="202" y="138" width="206" height="54" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="305" y="157" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">Stage 5 + Unit-Centered CBAM</text>
+  <text x="305" y="171" text-anchor="middle" font-size="8.5" fill="#1e40af">0.5 + sigmoid(SE) &amp; Spatial Attn</text>
+  <text x="305" y="184" text-anchor="middle" font-size="8.2" fill="#334155">F5_tilde: 512 x 7 x 7</text>
+
+  <rect x="202" y="226" width="206" height="62" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="305" y="246" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">Multi-Scale Fusion (1x1 Conv)</text>
+  <text x="305" y="260" text-anchor="middle" font-size="8.5" fill="#1e40af">Concat(F4, Upsample2x(F5_tilde))</text>
+  <text x="305" y="274" text-anchor="middle" font-size="8.2" fill="#334155">F_ms: 64 x 14 x 14 (0.867 GMACs)</text>
+
+  <line x1="161" y1="165" x2="180" y2="165" stroke="#1e293b" stroke-width="1.4"/>
+  <line x1="180" y1="165" x2="180" y2="81" stroke="#1e293b" stroke-width="1.4"/>
+  <line x1="180" y1="81" x2="200" y2="81" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="305" y1="108" x2="305" y2="136" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="305" y1="192" x2="305" y2="224" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <!-- Skip connection F4 -> Fusion -->
+  <path d="M 408 81 L 420 81 L 420 250 L 410 250" fill="none" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arr)"/>
+
+  <!-- Stage 3 Blocks -->
+  <rect x="450" y="54" width="142" height="58" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+  <text x="521" y="72" text-anchor="middle" font-size="9.5" font-weight="700" fill="#78350f">Aux Pose Heads</text>
+  <text x="521" y="85" text-anchor="middle" font-size="8.2" fill="#475569">8-Azimuth + 3-Elev</text>
+  <text x="521" y="98" text-anchor="middle" font-size="8" fill="#b45309">stop_grad(p_pose)</text>
+
+  <rect x="606" y="54" width="138" height="58" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="675" y="72" text-anchor="middle" font-size="9.5" font-weight="700" fill="#78350f">Zero-Init FiLM Gate</text>
+  <text x="675" y="86" text-anchor="middle" font-size="8.2" fill="#334155">(1+tanh(gamma))*s+beta</text>
+  <text x="675" y="99" text-anchor="middle" font-size="8" fill="#475569">6x6 Hybrid Grid (2304-d)</text>
+
+  <rect x="450" y="138" width="294" height="72" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text x="597" y="157" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">Component-Specific Spatial Attention (P2-02)</text>
+  <text x="597" y="172" text-anchor="middle" font-size="8.5" fill="#334155">5 Dedicated Maps A_1..A_5 (14x14) from [F_ms, X14, Y14] + Pose</text>
+  <text x="597" y="186" text-anchor="middle" font-size="8.2" fill="#047857">85.61% Energy-in-Mask | Localized Part Features f_k (64-d each)</text>
+  <text x="597" y="199" text-anchor="middle" font-size="8" fill="#92400e">Supervised by Counterfactual Masks M_k (L_mask, lambda=0.25)</text>
+
+  <rect x="450" y="232" width="294" height="56" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+  <text x="597" y="250" text-anchor="middle" font-size="9.6" font-weight="700" fill="#78350f">Visibility Prediction Head (P2-03)</text>
+  <text x="597" y="264" text-anchor="middle" font-size="8.3" fill="#475569">Predicts v_hat in [0,1]^5 from [g_512, p_pose]</text>
+  <text x="597" y="277" text-anchor="middle" font-size="8" fill="#047857">Enables Occluded Diagnostics &amp; Selective Risk Abstention</text>
+
+  <!-- Arrows Stage 2 -> Stage 3 -->
+  <path d="M 408 165 L 430 165 L 430 83 L 448 83" fill="none" stroke="#b45309" stroke-width="1.4" marker-end="url(#arr-accent)"/>
+  <line x1="592" y1="83" x2="604" y2="83" stroke="#b45309" stroke-width="1.4" marker-end="url(#arr-accent)"/>
+  <line x1="521" y1="112" x2="521" y2="136" stroke="#b45309" stroke-width="1.4" marker-end="url(#arr-accent)"/>
+  <path d="M 408 257 L 430 257 L 430 174 L 448 174" fill="none" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <path d="M 430 257 L 448 257" fill="none" stroke="#b45309" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arr-accent)"/>
+
+  <!-- Stage 4 Blocks -->
+  <rect x="783" y="54" width="173" height="86" rx="5" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+  <text x="869" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46">5 Disentangled Heads</text>
+  <text x="869" y="88" text-anchor="middle" font-size="8.3" fill="#334155">Input: [s_tilde || f_k] (2368-d)</text>
+  <text x="869" y="102" text-anchor="middle" font-size="8.3" fill="#0f172a">FL | FR | RL | RR | Hood</text>
+  <text x="869" y="117" text-anchor="middle" font-size="8.2" fill="#047857">Frozen Val tau* (&gt;= Rule)</text>
+  <text x="869" y="131" text-anchor="middle" font-size="8" fill="#475569">7.57M-7.64M Params | 220+ FPS</text>
+
+  <rect x="783" y="164" width="173" height="124" rx="5" fill="#ffffff" stroke="#047857" stroke-width="1.4"/>
+  <text x="869" y="183" text-anchor="middle" font-size="9.6" font-weight="700" fill="#065f46">Multi-Task Objective</text>
+  <text x="869" y="201" text-anchor="middle" font-size="8.5" fill="#0f172a">L = L_BCE(smooth=0.03)</text>
+  <text x="869" y="217" text-anchor="middle" font-size="8.5" fill="#0f172a">+ 0.35 L_pose (Az+Elev)</text>
+  <text x="869" y="233" text-anchor="middle" font-size="8.5" fill="#0f172a">+ 0.20 L_vis (MSE)</text>
+  <text x="869" y="249" text-anchor="middle" font-size="8.5" fill="#0f172a">+ 0.25 L_mask (MSE)</text>
+  <text x="869" y="270" text-anchor="middle" font-size="8" fill="#475569">Test Acc: 98.12% | Exact: 90.62%</text>
+
+  <!-- Arrows Stage 3 -> Stage 4 -->
+  <line x1="744" y1="83" x2="781" y2="83" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-green)"/>
+  <path d="M 744 174 L 762 174 L 762 108 L 781 108" fill="none" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-green)"/>
+  <line x1="744" y1="260" x2="781" y2="260" stroke="#047857" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arr-green)"/>
+</svg>
