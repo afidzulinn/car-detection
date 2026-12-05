@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 315" width="980" height="315" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#334155"/>
+    </marker>
+    <marker id="arr2g" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#059669"/>
+    </marker>
+    <marker id="arr2o" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="315" fill="#ffffff"/>
+  <text x="490" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Visibility-Gated Hybrid Cascade: Specialist CNN (PA-SCAN v2) + QLoRA VLM (PaliGemma-3B) &amp; Grounding DINO</text>
+
+  <!-- Stage 1: Input -->
+  <rect x="16" y="102" width="136" height="106" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="84" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">1. Input Frame</text>
+  <text x="84" y="143" text-anchor="middle" font-size="8.6" fill="#334155">Verified Full-Vehicle ROI</text>
+  <text x="84" y="158" text-anchor="middle" font-size="8.3" fill="#475569">(0.24, 0.08, 0.76, 0.92)</text>
+  <text x="84" y="175" text-anchor="middle" font-size="8.3" fill="#059669" font-weight="600">100% Retention</text>
+  <text x="84" y="191" text-anchor="middle" font-size="8" fill="#64748b">Protocols T0 / T1 / T2 / T6</text>
+
+  <!-- Stage 2: Specialist CNN -->
+  <rect x="184" y="84" width="184" height="142" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="276" y="106" text-anchor="middle" font-size="10.2" font-weight="700" fill="#065f46">2. Fast Specialist Tier</text>
+  <text x="276" y="123" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0f172a">Multi-Scale PA-SCAN v2</text>
+  <text x="276" y="140" text-anchor="middle" font-size="8.3" fill="#334155">7.64M Params | 0.882 GMACs</text>
+  <text x="276" y="155" text-anchor="middle" font-size="8.3" fill="#065f46" font-weight="600">4.54 ms (220.3 FPS) | 47.9 MB VRAM</text>
+  <line x1="198" y1="166" x2="354" y2="166" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="276" y="182" text-anchor="middle" font-size="8.2" fill="#1e293b">Outputs per component k in 1..5:</text>
+  <text x="276" y="197" text-anchor="middle" font-size="8.2" fill="#0f172a">p_k = P(OPEN),  v_hat_k (Visibility)</text>
+  <text x="276" y="212" text-anchor="middle" font-size="8.2" fill="#0f172a">Part-Attn Map A_k (85.61% E_mask)</text>
+
+  <!-- Stage 3: Visibility & Margin Gate -->
+  <polygon points="462,96 544,155 462,214 380,155" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="462" y="141" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">3. Visibility &amp;</text>
+  <text x="462" y="154" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">Margin Router</text>
+  <text x="462" y="170" text-anchor="middle" font-size="8" fill="#78350f">v_hat_k &gt;= gamma_v AND</text>
+  <text x="462" y="182" text-anchor="middle" font-size="8" fill="#78350f">|p_k - tau_k*| &gt;= delta</text>
+
+  <!-- Fast Path (Top Right) -->
+  <rect x="598" y="42" width="176" height="84" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="686" y="63" text-anchor="middle" font-size="9.6" font-weight="700" fill="#166534">Fast Path (75%-85% Frames)</text>
+  <text x="686" y="80" text-anchor="middle" font-size="8.4" fill="#1e293b">Direct Binary Decision y_hat_k</text>
+  <text x="686" y="95" text-anchor="middle" font-size="8.2" fill="#15803d" font-weight="600">99.17% Acc (0.83% Risk at 75% cov.)</text>
+  <text x="686" y="111" text-anchor="middle" font-size="8" fill="#475569">Zero VLM Call | 4.54 ms Latency</text>
+
+  <!-- Escalation Path (Bottom Right: VLM + Grounding) -->
+  <rect x="598" y="148" width="176" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="686" y="168" text-anchor="middle" font-size="9.4" font-weight="700" fill="#1d4ed8">PaliGemma-3B QLoRA (NF4)</text>
+  <text x="686" y="183" text-anchor="middle" font-size="8.1" fill="#334155">4-bit NF4 + LoRA (r=16, alpha=32)</text>
+  <text x="686" y="197" text-anchor="middle" font-size="8.1" fill="#334155">Structured JSON + Chirality Audit</text>
+  <text x="686" y="211" text-anchor="middle" font-size="7.9" fill="#1e40af">Escalated: Occluded / Unseen View</text>
+
+  <rect x="598" y="232" width="176" height="66" rx="8" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="686" y="252" text-anchor="middle" font-size="9.4" font-weight="700" fill="#6d28d9">Grounding DINO (Swin-T)</text>
+  <text x="686" y="267" text-anchor="middle" font-size="8.1" fill="#334155">Open-Vocab Car Prompt Expansion</text>
+  <text x="686" y="282" text-anchor="middle" font-size="8.1" fill="#334155">Zero-Shot Boxes vs. Mask M_k (IoU)</text>
+
+  <!-- Stage 4: Unified Output -->
+  <rect x="812" y="96" width="152" height="122" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="888" y="118" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">4. Fused Semantic</text>
+  <text x="888" y="131" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">&amp; State Output</text>
+  <text x="888" y="151" text-anchor="middle" font-size="8.2" fill="#334155">- 5-Bit Verified State</text>
+  <text x="888" y="166" text-anchor="middle" font-size="8.2" fill="#334155">- Natural-Language Audit</text>
+  <text x="888" y="181" text-anchor="middle" font-size="8.2" fill="#334155">- Spatial Grounding Box</text>
+  <text x="888" y="199" text-anchor="middle" font-size="8" font-weight="600" fill="#059669">Expected Cost = t_CNN + alpha*t_VLM</text>
+
+  <!-- Arrows -->
+  <line x1="152" y1="155" x2="182" y2="155" stroke="#334155" stroke-width="1.6" marker-end="url(#arr2)"/>
+  <line x1="368" y1="155" x2="378" y2="155" stroke="#334155" stroke-width="1.6" marker-end="url(#arr2)"/>
+  <path d="M 462 96 L 462 84 L 595 84" fill="none" stroke="#059669" stroke-width="1.7" marker-end="url(#arr2g)"/>
+  <text x="530" y="77" text-anchor="middle" font-size="8" font-weight="700" fill="#065f46">YES (Clear &amp; Confident)</text>
+  <path d="M 544 155 L 570 155 L 570 184 L 595 184" fill="none" stroke="#d97706" stroke-width="1.7" marker-end="url(#arr2o)"/>
+  <path d="M 570 184 L 570 265 L 595 265" fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arr2o)"/>
+  <text x="506" y="234" text-anchor="middle" font-size="8" font-weight="700" fill="#b45309">NO (Occluded / Ambiguous)</text>
+  <path d="M 774 84 L 794 84 L 794 134 L 809 134" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arr2)"/>
+  <path d="M 774 184 L 794 184 L 794 158 L 809 158" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arr2)"/>
+  <path d="M 774 265 L 794 265 L 794 184 L 809 184" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arr2)"/>
+</svg>

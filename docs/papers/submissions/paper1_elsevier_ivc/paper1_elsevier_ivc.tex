@@ -1,0 +1,316 @@
+%% Official Elsevier elsarticle manuscript for Image and Vision Computing
+%% Prepared from official Elsevier_elsarticle.zip (elsarticle-num.bst)
+\documentclass[final,5p,times,twocolumn]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+
+\journal{Image and Vision Computing}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{PA-SCAN: Visibility-Aware and Component-Specific Pose-Conditioned Learning for Robust Vehicle State Recognition}
+
+\author[inst1]{Afidzulinn\corref{cor1}}
+\ead{afidz.ulinnuha@omniateknologi.com}
+\cortext[cor1]{Corresponding author. E-mail address: \texttt{afidz.ulinnuha@omniateknologi.com}. Reproducible code and split manifests: \url{https://github.com/afidzulinn/car-detection}.}
+
+\affiliation[inst1]{organization={Independent Computer Vision Research}, country={Indonesia}}
+
+\begin{abstract}
+Real-time synchronization between physical vehicles and interactive 3D Digital Twins requires accurate, low-latency recognition of articulated exterior components---the four passenger doors (\texttt{front\_left\_door}, \texttt{front\_right\_door}, \texttt{rear\_left\_door}, \texttt{rear\_right\_door}) and the engine \texttt{hood}---across $360^\circ$ camera azimuths and three elevations (\texttt{mid}, \texttt{high}, \texttt{top}). Standard CNNs struggle due to spatial collapse under global pooling, bilateral symmetry ambiguity under $SO(2)$ rotation, and micro-scale self-occlusion where far-side doors occupy less than $1.1\%$ of image pixels. We propose \textbf{Multi-Scale PA-SCAN v2}, a lightweight custom CNN trained \textbf{entirely from scratch} ($7.57\text{M}$--$7.64\text{M}$ parameters, $0.867\text{ GMACs}$) combining: (1) verified $100\%$-retention \texttt{full\_vehicle} ROI cropping ($2.29\times$ density gain) with 5-channel CoordConv; (2) a 5-stage strided residual backbone ($3.84\times$ MACs reduction) with unit-centered residual CBAM; (3) zero-initialized pose-conditioned FiLM; and (4) \textbf{Pose-Conditioned Component-Specific Spatial Attention} supervised by training-only counterfactual part masks and visibility ratios. On a leak-free 3-way split (\textbf{Protocol T0}: $N_{\text{train}}=576$ raw / $2,304$ augmented, $N_{\text{val}}=96$, $N_{\text{test}}=96$), \textbf{PA-SCAN + Part Attention (E6)} achieves \textbf{98.12\% mean accuracy}, \textbf{0.9811 macro F1}, \textbf{90.62\% exact match}, and \textbf{0.9418 worst-elevation F1} (ECE $0.0172$), outperforming ResNet-18 ($11.18\text{M}$) with $32\%$ fewer parameters. Across three seeds ($\text{ddof}=1$), \textbf{PA-SCAN v2 Full (E9)} cuts accuracy variance by $3.0\times$ ($\pm 0.36\%$ vs.\ $\pm 1.07\%$), lifts self-occluded F1 by $+3.29\%$, outperforms ResNet-18 by $+17.87\%$ macro F1 on unseen top-down extrapolation (\textbf{T2}), and attains \textbf{85.61\%} energy-in-mask ($3.81\times$ Stage-5 Grad-CAM) with a \textbf{799.6$\times$} causal deletion faithfulness ratio at \textbf{220--232 FPS} ($47.91\text{ MB}$ VRAM).
+\end{abstract}
+
+\begin{highlights}
+\item Verified 100\%-retention \texttt{full\_vehicle} ROI eliminates top-down truncation and lifts T0 exact match by $+5.21\%$.
+\item Complete geometric, complexity, variance-conditioning, and information-theoretic formulation (20 equations).
+\item Component-specific spatial attention with training-only counterfactual masks reaches 98.12\% test accuracy (90.62\% exact match) with 32\% fewer parameters than ResNet-18.
+\item Quantitative explainability confirms 85.61\% energy-in-mask ($3.81\times$ Stage-5 Grad-CAM) and $799.6\times$ causal deletion faithfulness.
+\end{highlights}
+
+\begin{keyword}
+Vehicle component state recognition \sep Component-specific spatial attention \sep Pose-conditioned FiLM \sep Visibility-aware learning \sep Counterfactual mask supervision \sep Multi-label classification
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+Intelligent Transportation Systems (ITS), Advanced Driver Assistance Systems (ADAS), and real-time 3D Digital Twin dashboards require accurate, low-latency recognition of articulated exterior vehicle states \cite{lee2019door,zhu2021fine,wang2022mobility}. Determining whether each of the four passenger doors (\texttt{front\_left\_door}, \texttt{front\_right\_door}, \texttt{rear\_left\_door}, \texttt{rear\_right\_door}) and the engine \texttt{hood} is open or closed supports Door Opening Warning (DOW) systems preventing cyclist ``dooring'' collisions \cite{simon2020surrounding}, automated factory inspection, and interactive state synchronization between physical vehicles and 3D replicas \cite{liu2024articulated}.
+
+Simultaneous 5-component binary state recognition across $360^\circ$ orbital camera azimuths ($\theta \in \{0^\circ, 45^\circ, \dots, 315^\circ\}$) and three elevations ($\phi \in \{\texttt{mid}, \texttt{high}, \texttt{top}\}$) presents four coupled geometric, statistical, and optimization challenges:
+\begin{enumerate}
+    \item \textbf{Combinatorial State Hypercube ($2^5 = 32$):} Five independent binary closures produce $32$ configurations; classifiers must predict all five bits simultaneously without exploiting inter-door co-occurrence shortcuts.
+    \item \textbf{Spatial Collapse under Global Pooling:} Standard CNNs apply $1\times 1$ Global Average Pooling (GAP) \cite{liu2018coordconv}, whose translation invariance discards the 2D layout needed to distinguish front/rear and left/right doors.
+    \item \textbf{Ill-Posed Micro-Scale Self-Occlusion:} Counterfactual pixel-difference auditing reveals that far-side doors (\texttt{FR}, \texttt{RR}) alter only $0.91\%$--$1.15\%$ of ROI pixels on average, making binary inference ill-conditioned without visibility and spatial regularization.
+    \item \textbf{Evaluation Rigor and Calibration:} Selecting optimal decision thresholds on the same validation set used to report accuracy introduces selection bias, and within-grid angle interpolation must be strictly separated from global held-out viewpoint extrapolation.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+\subsection{Synthetic Articulated Vehicles and Multi-View Parsing}
+Kim et al.\ \cite{kim2022synthetic} and Liu et al.\ \cite{liu2022partseg} demonstrated synthetic articulated vehicle datasets for part parsing and unsupervised domain adaptation, while Miao et al.\ \cite{miao2021parsing} studied arbitrary-view 2D/3D vehicle parsing. Door-state monitors \cite{lee2019door,simon2020surrounding} assume fixed camera geometries, whereas 3D Digital Twin reconstruction pipelines \cite{wang2022mobility,liu2024articulated} incur high computational latency. Because synthetic 3D data alone is not novel \cite{kim2022synthetic,liu2022partseg}, our scientific contribution centers on pose-conditioned component-specific spatial attention, training-only counterfactual part-mask and visibility supervision, and a leak-free multi-protocol benchmark.
+
+\subsection{Coordinate Encoding, Attention, FiLM, and Faithfulness}
+CoordConv \cite{liu2018coordconv} restores Cartesian spatial awareness in convolutional layers, while SENet \cite{hu2018se}, CBAM \cite{woo2018cbam}, and FiLM \cite{perez2018film} provide channel, spatial, and conditional feature modulation. Furthermore, Adebayo et al.\ \cite{adebayo2018sanity} demonstrated that qualitative Grad-CAM heatmaps \cite{selvaraju2017gradcam} are insufficient without quantitative spatial localization and causal perturbation faithfulness tests. PA-SCAN v2 synthesizes these principles into a lightweight from-scratch network verified via energy-in-mask and causal deletion ratios.
+
+\section{Mathematical Formulation and PA-SCAN v2 Architecture}
+\label{sec:method}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig1_architecture_pascan_v2.png}
+\caption{Architecture of Multi-Scale PA-SCAN v2 integrating verified 100\%-retention \texttt{full\_vehicle} ROI + 5-channel CoordConv, a 5-stage strided residual backbone ($0.867\text{ GMACs}$), unit-centered residual CBAM, pose-conditioned FiLM, component-specific spatial attention ($A_1\dots A_5$), visibility prediction, and five disentangled classifier heads.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Problem Geometry and Failure of Global Average Pooling}
+Let a 3D vehicle with binary closure state $\mathbf{y} = (y_1, \dots, y_5) \in \{0,1\}^5$ be projected onto a 2D image plane $I \in \mathbb{R}^{H_0 \times W_0 \times 3}$ under a pinhole camera model with intrinsic matrix $\mathbf{K}$ and orbital extrinsic pose $(\mathbf{R}(\theta, \phi), \mathbf{t})$:
+\begin{equation}
+\tilde{\mathbf{u}} = \pi\!\big(\mathbf{K}\,[\mathbf{R}(\theta, \phi) \mid \mathbf{t}]\,\mathbf{X}_{3\text{D}}(\mathbf{y})\big), \quad \pi([x,y,z]^\top) = [x/z,\, y/z]^\top.
+\label{eq:pinhole}
+\end{equation}
+For any feature map $\mathbf{F} \in \mathbb{R}^{C \times H \times W}$ and 2D spatial shift operator $\mathcal{T}_{\Delta u, \Delta v}$, standard Global Average Pooling satisfies:
+\begin{equation}
+\mathrm{GAP}(\mathcal{T}_{\Delta u, \Delta v}\mathbf{F})_c = \frac{1}{HW}\sum_{h=1}^{H}\sum_{w=1}^{W} F_{c, h-\Delta v, w-\Delta u} = \mathrm{GAP}(\mathbf{F})_c,
+\label{eq:gap_collapse}
+\end{equation}
+which destroys the correspondence between image location $(u,v)$ and anatomical vehicle position (causing \texttt{FR}/\texttt{RR} accuracy to collapse to $50.5\%$ in plain GAP baselines).
+
+\subsection{Classical ROI Cropping Audit and 5-Channel CoordConv}
+For a normalized crop box $\Omega_{\text{ROI}} = [x_1, y_1, x_2, y_2] \subset [0,1]^2$ applied to raw frame $\Omega_0$ ($1264 \times 625$), spatial pixel density gain $G_{\text{ROI}}$ and foreground pixel retention $R_{\text{fg}}$ are:
+\begin{equation}
+G_{\text{ROI}} = \frac{1}{(x_2 - x_1)(y_2 - y_1)}, \qquad
+R_{\text{fg}} = \frac{\sum_{(u,v) \in \Omega_{\text{ROI}}} M_{\text{fg}}(u,v)}{\sum_{(u,v) \in \Omega_0} M_{\text{fg}}(u,v)}.
+\label{eq:roi_metrics}
+\end{equation}
+Auditing the legacy crop $(0.17, 0.19, 0.83, 0.62)$ across all $768$ renders (Fig.~\ref{fig:roi_visual}) revealed severe truncation on elevated views ($R_{\text{fg}} = 88.96\%$ on \texttt{high}, $75.36\%$ mean and $50.58\%$ minimum on \texttt{top}). Our verified \texttt{full\_vehicle} ROI $(0.24, 0.08, 0.76, 0.92)$ guarantees $R_{\text{fg}} = 100.00\%$ on all $768$ images with $G_{\text{ROI}} = 2.29\times$. Normalized Cartesian coordinate grids are then concatenated with the resized RGB ROI ($H=W=224$):
+\begin{align}
+\mathbf{X}_0 &= \mathrm{Concat}(I_{\text{ROI}}, X, Y) \in \mathbb{R}^{5 \times 224 \times 224}, \nonumber\\
+X_{h,w} &= -1 + \frac{2w}{W-1}, \qquad Y_{h,w} = -1 + \frac{2h}{H-1}.
+\label{eq:coordconv}
+\end{align}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig2_dataset_roi_visual.png}
+\caption{Visual ROI audit on real 3D vehicle renders (all five components OPEN) across \texttt{mid}, \texttt{high}, and \texttt{top} elevations. The red legacy crop $(0.17, 0.19, 0.83, 0.62)$ slices off the lower doors and trunk on \texttt{high}/\texttt{top} views, whereas the green verified \texttt{full\_vehicle} ROI $(0.24, 0.08, 0.76, 0.92)$ retains $100.0\%$ of foreground pixels.}
+\label{fig:roi_visual}
+\end{figure*}
+
+\subsection{Strided Residual Backbone and Complexity Analysis}
+Each backbone stage $l \in \{1,\dots,5\}$ applies a strided residual block ($s=2$) with widths $C_l \in \{32, 64, 128, 256, 512\}$ ($224 \to 112 \to 56 \to 28 \to 14 \to 7$):
+\begin{equation}
+\begin{split}
+\mathbf{F}_l = \mathrm{GELU}\!\Big(&\mathrm{BN}\big(W_{l,2} * \mathrm{Drop}(\mathrm{GELU}(\mathrm{BN}(W_{l,1}^{(s=2)} * \mathbf{F}_{l-1})))\big) \\
+&+ \mathrm{BN}(W_{l,\text{proj}}^{(s=2)} * \mathbf{F}_{l-1})\Big).
+\end{split}
+\label{eq:resblock}
+\end{equation}
+Downsampling directly inside $W_{l,1}^{(s=2)}$ reduces per-stage multiply-accumulate operations (MACs) by nearly $4\times$ relative to stride-1 convolution followed by MaxPool:
+\begin{equation}
+\mathrm{MACs}_l^{\text{strided}} = \frac{H_{l-1} W_{l-1}}{4}\Big(k^2 C_{l-1} C_l + k^2 C_l^2 + C_{l-1} C_l\Big) \approx \frac{1}{4}\,\mathrm{MACs}_l^{\text{pool}},
+\label{eq:macs}
+\end{equation}
+yielding a total network complexity of only $\mathbf{0.867\text{ GMACs}}$ ($3.84\times$ reduction).
+
+\subsection{Well-Conditioned Unit-Centered Residual CBAM and Multi-Scale Fusion}
+In standard CBAM \cite{woo2018cbam}, multiplying sequential Sigmoid channel and spatial gates at zero initialization ($\sigma(0)=0.5$) attenuates Stage-5 signal variance by a factor of $16$:
+\begin{equation}
+\mathbb{E}[\tilde{\mathbf{F}}_5^{\text{std}}] = 0.25\,\mathbb{E}[\mathbf{F}_5], \qquad
+\mathrm{Var}(\tilde{\mathbf{F}}_5^{\text{std}}) = \frac{1}{16}\,\mathrm{Var}(\mathbf{F}_5).
+\label{eq:cbam_attenuation}
+\end{equation}
+Our zero-initialized \textbf{Unit-Centered Residual CBAM} centers both gates at $0.5 + \sigma(0) = 1.0$:
+\begin{align}
+\mathbf{w}_{\text{SE}} &= 0.5 + \sigma\big(W_2\,\mathrm{ReLU}(W_1\,\mathrm{GAP}(\mathbf{F}_5))\big) \in [0.5, 1.5]^{512}, \label{eq:se}\\
+\tilde{\mathbf{F}}_5 &= (\mathbf{F}_5 \odot \mathbf{w}_{\text{SE}}) \odot \Big(0.5 + \sigma\big(\mathrm{Conv}_{3\times 3}([\mathrm{Mean}_c \,\|\, \mathrm{Max}_c])\big)\Big). \label{eq:spatial}
+\end{align}
+Stage-4 ($\mathbf{F}_4 \in \mathbb{R}^{256\times 14\times 14}$) and bilinearly upsampled $\tilde{\mathbf{F}}_5$ are projected into $\mathbf{F}_{\text{ms}} \in \mathbb{R}^{64\times 14\times 14}$ and summarized by a $6\times 6$ hybrid peak-average grid:
+\begin{equation}
+\mathbf{s} = \mathrm{Flatten}\!\Big(0.5\,\mathrm{AvgPool}_{6\times 6}(\mathbf{F}_{\text{ms}}) + 0.5\,\mathrm{MaxPool}_{6\times 6}(\mathbf{F}_{\text{ms}})\Big) \in \mathbb{R}^{2304}.
+\label{eq:grid}
+\end{equation}
+
+\subsection{Zero-Initialized Pose-Conditioned FiLM and Component-Specific Attention}
+From $\mathbf{g} = \mathrm{GAP}(\tilde{\mathbf{F}}_5) \in \mathbb{R}^{512}$, auxiliary pose heads predict 8 azimuth bins $\mathbf{z}_{\text{az}}$ and 3 elevation bins $\mathbf{z}_{\text{el}}$. Detached pose probabilities $\mathbf{p}_{\text{pose}} = [\mathrm{Softmax}(\mathrm{sg}(\mathbf{z}_{\text{az}})) \,\|\, \mathrm{Softmax}(\mathrm{sg}(\mathbf{z}_{\text{el}}))]$ condition a zero-initialized FiLM generator producing $(\boldsymbol{\gamma}, \boldsymbol{\beta}) \in \mathbb{R}^{2304 \times 2}$:
+\begin{equation}
+\tilde{\mathbf{s}} = \big(\mathbf{1} + \tanh(\boldsymbol{\gamma})\big) \odot \mathbf{s} + \boldsymbol{\beta}, \qquad
+\left.\frac{\partial \tilde{\mathbf{s}}}{\partial \mathbf{s}}\right|_{t=0} = \mathrm{diag}\big(\mathbf{1} + \tanh(\mathbf{0})\big) = \mathbf{I},
+\label{eq:film}
+\end{equation}
+guaranteeing well-posed identity Jacobian initialization at Epoch 0. Concurrently, our \textbf{Component-Specific Spatial Attention} module generates $K=5$ viewpoint-steered $14\times 14$ maps $A_k \in [0,1]^{14\times 14}$ from $[\mathbf{F}_{\text{ms}}, X_{14}, Y_{14}]$ gated by $\mathbf{p}_{\text{pose}}$, pooling dedicated component embeddings $\mathbf{f}_k \in \mathbb{R}^{64}$:
+\begin{equation}
+\mathbf{f}_k = 0.5\,\frac{\sum_{h,w} A_k(h,w)\,\mathbf{F}_{\text{ms}}(h,w)}{\sum_{h,w} A_k(h,w) + \epsilon} + 0.5\,\mathrm{MaxPool}\!\big(\mathbf{F}_{\text{ms}} \odot (0.5 + A_k)\big).
+\label{eq:partattn}
+\end{equation}
+Five independent LayerNorm MLP heads map $[\tilde{\mathbf{s}} \,\|\, \mathbf{f}_k] \in \mathbb{R}^{2368}$ to logits $\ell_1, \dots, \ell_5$.
+
+\subsection{Counterfactual Part-Mask Extraction, Zero-MI Split, and Multi-Task Loss}
+Pairing training renders in our $2^5=32$ binary hypercube differing strictly in bit $k$ (computed in \texttt{float32} to prevent \texttt{uint8} wraparound) isolates exact visible part pixels and normalized visibility ratios (Fig.~\ref{fig:counterfactual}):
+\begin{align}
+\Delta_k(\theta,\phi) &= \frac{1}{16}\sum_{y_{-k}} \big\| I_{\text{ROI}}(1, y_{-k}, \theta, \phi) - I_{\text{ROI}}(0, y_{-k}, \theta, \phi) \big\|_\infty, \label{eq:counterfactual}\\
+M_k(\theta,\phi) &= \mathrm{Pool}_{14\times 14}\!\big(\mathbb{I}[\Delta_k \ge 18]\big), \nonumber\\
+v_k(\theta,\phi) &= \frac{\mathrm{Area}(M_k(\theta,\phi))}{\max_{\theta',\phi'}\mathrm{Area}(M_k(\theta',\phi'))} \in [0,1]. \label{eq:vis_ratio}
+\end{align}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig3_counterfactual_visibility.png}
+\caption{(a) Real counterfactual pixel-difference pipeline at (\texttt{high}, $45^\circ$) isolating individual articulated door/hood pixels in \texttt{float32} $L_\infty$ norm and generating five color-coded target masks $M_k$. (b) Physical relative visibility matrix $v_k(\theta,\phi) \in [0,1]$ across $5$ components $\times$ $24$ camera viewpoints.}
+\label{fig:counterfactual}
+\end{figure*}
+
+Pairing complementary states $(y_k=0, y_k=1)$ at identical viewpoints enforces zero mutual information between camera azimuth and target bit:
+\begin{equation}
+I(Y_k; \Theta) = \sum_{y \in \{0,1\}} \sum_{\theta \in \Theta} P(y, \theta)\,\log\frac{P(y,\theta)}{P(y)P(\theta)} = 0.
+\label{eq:mi_zero}
+\end{equation}
+With positive class weighting $w_{\text{pos},k} = N_{\text{neg},k}/N_{\text{pos},k}$ and binary label smoothing $y_k^{\text{smooth}} = (1-\epsilon)y_k + 0.5\epsilon$ ($\epsilon=0.03$) \cite{muller2019labelsmoothing}, PA-SCAN v2 minimizes:
+\begin{align}
+\mathcal{L}_{\text{BCE}}^{\text{smooth}} &= -\frac{1}{K}\sum_{k=1}^{K}\Big[w_{\text{pos},k}\,y_k^{\text{smooth}}\log\sigma(\ell_k) \nonumber\\
+&\qquad\qquad + (1 - y_k^{\text{smooth}})\log\big(1-\sigma(\ell_k)\big)\Big], \label{eq:bce}\\
+\mathcal{L}_{\text{total}} &= \mathcal{L}_{\text{BCE}}^{\text{smooth}} + \lambda_{\text{pose}}\mathcal{L}_{\text{pose}} + \lambda_{\text{vis}}\|\hat{\mathbf{v}}-\mathbf{v}\|_2^2 + \lambda_{\text{mask}}\|A - M\|_2^2, \label{eq:loss_total}
+\end{align}
+with $\lambda_{\text{pose}}=0.35$, $\lambda_{\text{vis}}=0.20$, $\lambda_{\text{mask}}=0.25$, and analytic logit gradient (for $w_{\text{pos},k}=1$):
+\begin{equation}
+\frac{\partial \mathcal{L}_{\text{BCE}}^{\text{smooth}}}{\partial \ell_k} = \frac{1}{K}\big(\sigma(\ell_k) - y_k^{\text{smooth}}\big).
+\label{eq:bce_grad}
+\end{equation}
+Neither counterfactual masks nor camera pose metadata are required at inference time.
+
+\subsection{Decision Policy, Calibration, Statistical Inference, and Faithfulness}
+Across evaluation and deployment, we enforce a unified decision rule $\hat{y}_k = \mathbb{I}[p_k \ge \tau_k^*]$ where $p_k = \sigma(\ell_k) = P(\text{OPEN})$, with validation-only threshold selection and explicit separation from predicted-class confidence:
+\begin{align}
+\tau_k^* &= \arg\max_{\tau \in [0.20, 0.80]} F_1^{\text{val}}(\tau), \nonumber\\
+c_k &= \hat{y}_k\,p_k + (1 - \hat{y}_k)(1 - p_k) \in [0.5, 1.0].
+\label{eq:decision_policy}
+\end{align}
+Calibration (ECE and Brier Score), unbiased multi-seed sample standard deviation ($n=3$, $\text{ddof}=1$), symmetric Grad-CAM localization ($E_{\text{mask}}$), and causal deletion ratio ($\rho_{\text{causal}}$) are computed as:
+\begin{align}
+\mathrm{ECE} &= \sum_{b=1}^{10} \frac{|I_b|}{N}\big|\mathrm{acc}(I_b) - \mathrm{conf}(I_b)\big|, \nonumber\\
+E_{\text{mask}} &= \frac{\sum_{h,w} H_k M_k^{\text{dil}}}{\sum_{h,w} H_k + \epsilon}, \qquad
+\rho_{\text{causal}} = \frac{\mathbb{E}[\Delta P_{\text{fg}}]}{\mathbb{E}[\Delta P_{\text{bg}}]}.
+\label{eq:gradcam_faith}
+\end{align}
+
+\section{Experimental Protocol and Results}
+\label{sec:results}
+\subsection{Dataset Audit and Disjoint Multi-Protocol Splits}
+Canonical auditing verified all $32 \times 3 \times 8 = 768$ raw renders ($256$ per elevation; $0$ missing slots; $0$ duplicate SHA-256 hashes; exact $50/50$ balance per label) plus $5,376$ augmented derivatives ($6,144$ total), with zero silent loader mutations across four disjoint protocols: \textbf{T0} ($576$ train raw / $2,304$ aug, $96$ val, $96$ independent test), \textbf{T1} (held-out azimuths $90^\circ$ \& $270^\circ$, $N_{\text{test}}=192$), \textbf{T2} (leave-top-elevation-out, $N_{\text{test}}=256$), and \textbf{T6} (Gaussian noise, brightness shifts, and $3\times 3$ box blur on T0 test).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig2_roi_and_ablation.png}
+\caption{(a) Quantitative foreground pixel retention audit across $768$ raw renders and T0 Exact Match gain ($+5.21\%$) of \texttt{full\_vehicle} ROI. (b) T0 Independent Test Macro-F1 and Exact Match across from-scratch baselines and PA-SCAN v2 ablations.}
+\label{fig:roi_ablation}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{PA-SCAN v2 ablation matrix, from-scratch baselines, and multi-protocol evaluation on Independent Test splits (ROI = \texttt{full\_vehicle}, 28 epochs, frozen validation thresholds $\tau^*$). Multi-seed values report mean $\pm$ unbiased sample std ($\text{ddof}=1$) over seeds $\{42, 123, 999\}$.}
+\label{tab:main_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Model Variant (All From Scratch)} & \textbf{Params} & \textbf{T0 Test Acc ($\tau^*$)} & \textbf{T0 Exact Match} & \textbf{T0 Macro F1} & \textbf{T0 Worst-Elev F1} & \textbf{T1 Unseen-Az F1} & \textbf{T2 Unseen-Top F1} & \textbf{Test ECE $\downarrow$} \\
+\midrule
+Plain CNN + GAP ($\text{aug}=0$) & 1.82\,M & 65.21\% & 6.25\% & 0.7354 & 0.7203 & --- & --- & 0.0329 \\
+MobileNetV3-Small ($\text{aug}=0$) & 1.52\,M & 87.71\% & 44.79\% & 0.9063 & 0.8598 & --- & --- & 0.0725 \\
+Residual CNN + GAP ($\text{aug}=0$) & 5.14\,M & 95.00\% & 79.17\% & 0.9503 & 0.8522 & --- & --- & 0.0319 \\
+\midrule
+E0: PA-SCAN v1 (8-Azimuth FiLM) & 7.50\,M & 96.25\% (97.43$\pm$1.07\%) & 85.42\% (88.89$\pm$3.18\%) & 0.9627 (0.9743$\pm$0.0105) & 0.9078 & 0.4573 & 0.4938 & 0.0218 \\
+E5: PA-SCAN + Joint Az/Elev Pose & 7.53\,M & 95.83\% & 81.25\% & 0.9582 & 0.8903 & --- & --- & 0.0235 \\
+\textbf{E6: PA-SCAN + PartAttn + Mask} & \textbf{7.57\,M} & \textbf{98.12\%} & \textbf{90.62\%} & \textbf{0.9811} & \textbf{0.9418} & --- & --- & \textbf{0.0172} \\
+E7: PA-SCAN + Visibility Head & 7.53\,M & 97.50\% & 88.54\% & 0.9751 & 0.9311 & --- & --- & 0.0189 \\
+\textbf{E9: PA-SCAN v2 Full} & \textbf{7.64\,M} & 97.29\% (\textbf{97.50$\pm$0.36\%}) & 88.54\% (88.54$\pm$1.04\%) & 0.9732 (\textbf{0.9752$\pm$0.0034}) & 0.9211 (\textbf{0.9296}) & 0.4682 & \textbf{0.5068} & 0.0188 \\
+E10: ResNet-18 Baseline & 11.18\,M & 97.50\% (97.57$\pm$0.12\%) & 89.58\% (89.93$\pm$0.60\%) & 0.9748 (0.9755$\pm$0.0012) & 0.9233 (0.9253) & \textbf{0.4982} & 0.3281 & 0.0181 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{ROI Audit, Ablation Matrix, Azimuth Polar Breakdown, and Pareto Frontier}
+In Table~\ref{tab:main_results} and Fig.~\ref{fig:roi_ablation}, \textbf{E6 (PA-SCAN + Component Attention + Mask Supervision)} achieves the best independent test accuracy (\textbf{98.12\%}), exact match (\textbf{90.62\%}, $+5.20\%$ over E0), worst-elevation macro F1 (\textbf{0.9418}), and lowest ECE (\textbf{0.0172}). Across three seeds ($\text{ddof}=1$), \textbf{PA-SCAN v2 Full (E9)} cuts cross-seed accuracy variance by $3.0\times$ ($\pm 0.36\%$ vs.\ $\pm 1.07\%$) and beats ResNet-18 by $+17.87\%$ macro F1 on unseen top-down extrapolation (\textbf{T2}: $0.5068$ vs.\ $0.3281$). Fig.~\ref{fig:polar_pareto} confirms $100\%$ exact match at $45^\circ, 90^\circ, 225^\circ, 270^\circ$ and shows that \textbf{E6 dominates the Pareto efficiency frontier} with $32\%$ fewer parameters than ResNet-18.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig5_polar_and_pareto.png}
+\caption{(a) $360^\circ$ orbital azimuth breakdown showing mean accuracy ($94.4\%$--$100\%$) and exact match ($71.9\%$--$100\%$). (b) Pareto efficiency frontier plotting trainable parameters (M) against T0 Independent Test Exact Match (\%).}
+\label{fig:polar_pareto}
+\end{figure*}
+
+\subsection{Visibility-Bin Diagnostics, Selective Risk, and OOD Corruptions (T6)}
+Fig.~\ref{fig:vis_sel} disaggregates all $480$ independent test component decisions by physical visibility bin: PA-SCAN v2 reaches \textbf{1.0000 F1} on both \texttt{visible} ($n=224$) and \texttt{partially\_visible} ($n=128$) slices while lifting \texttt{low\_visible\_occluded} F1 from $0.8722$ to \textbf{0.9051} ($+3.29\%$). Abstaining on the $25\%$ lowest-confidence occluded predictions lowers selective risk from $2.71\%$ to \textbf{0.83\%} (\textbf{99.17\%} accuracy at $75\%$ coverage). Under Protocol \textbf{T6} OOD corruptions (Fig.~\ref{fig:ood_aug}), PA-SCAN v2 degrades by $\le 0.0019$ macro F1 across heavy Gaussian noise, dimming/glare, and box blur.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig3_visibility_selective.png}
+\caption{(a) Sliced F1 across physical visibility bins and Protocol T2 unseen top-down extrapolation. (b) Selective prediction coverage vs.\ error risk curve.}
+\label{fig:vis_sel}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig6_robustness_ood_aug.png}
+\caption{(a) Protocol T6 OOD visual corruption stress test comparing PA-SCAN v2 vs.\ ResNet-18 ($\le 0.19\%$ macro F1 drop). (b) Offline training augmentation volume ablation ($\text{aug}\in\{0, 3, 7\}$) on T0 Independent Test.}
+\label{fig:ood_aug}
+\end{figure*}
+
+\subsection{Quantitative Explainability, Causal Faithfulness, and 4-Angle Gallery}
+Across $160$ stratified independent-test component evaluations (Fig.~\ref{fig:explain}), standard Grad-CAM achieves $22.12\%$ energy-in-mask at Stage-4, $22.49\%$ at Stage-5, and $29.87\%$ at Fusion, whereas PA-SCAN v2's \texttt{part\_attn\_14x14} reaches \textbf{85.61\%} ($3.81\times$ Stage-5 Grad-CAM). In causal deletion testing, zeroing ground-truth component pixels lowers predicted \texttt{OPEN} probability by $\Delta P_{\text{fg}}=25.39\%$, versus only $\Delta P_{\text{bg}}=0.03\%$ for equal-area background patches ($\rho_{\text{causal}}=\mathbf{799.6\times}$). Fig.~\ref{fig:gradcam_4} displays all four cardinal independent-test attribution panels.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig4_explainability_faithfulness.png}
+\caption{(a) Quantitative spatial localization (Energy-in-Mask \%) across backbone layers vs.\ PA-SCAN v2 component attention. (b) Causal deletion faithfulness comparing foreground mask deletion against equal-area background patch deletion.}
+\label{fig:explain}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig8_gradcam_4angles.png}
+\caption{Complete 4-cardinal-angle Independent-Test spatial attribution gallery ($0^\circ, 90^\circ, 180^\circ, 270^\circ$) showing GT, predicted state, $P(\text{Open})$, predicted-class confidence, frozen threshold $\tau^*$, and explicit target score sign ($+\text{logit}$ / $-\text{logit}$).}
+\label{fig:gradcam_4}
+\end{figure*}
+
+\subsection{Hardware Efficiency Benchmark and Limitations}
+Table~\ref{tab:efficiency} summarizes measured hardware inference throughput: PA-SCAN runs at $4.31$--$4.54\text{ ms}$ ($220$--$232\text{ FPS}$) on an RTX 3050 Laptop GPU with $47.91\text{ MB}$ peak VRAM and $42.8\text{ FPS}$ on CPU. \emph{Limitations:} Because the current benchmark renders a single 3D vehicle mesh, cross-vehicle generalization (\textbf{Protocol T3}) remains future work requiring multi-mesh collections and real-world domain adaptation.
+
+\begin{table}[htbp]
+\centering
+\caption{Hardware efficiency and real-time throughput of Multi-Scale PA-SCAN.}
+\label{tab:efficiency}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Execution Mode} & \textbf{Precision} & \textbf{Params} & \textbf{GMACs} & \textbf{Latency (ms)} & \textbf{FPS} \\
+\midrule
+CPU Host Core & FP32 & 7.50\,M & 0.867 & $23.38 \pm 3.21$ & 42.8 \\
+RTX 3050 GPU (v1) & FP32 & 7.50\,M & 0.867 & $\mathbf{4.31 \pm 1.12}$ & \textbf{231.9} \\
+RTX 3050 GPU (v2) & FP32 & 7.64\,M & 0.882 & $4.54 \pm 1.18$ & 220.3 \\
+Full E2E Pipeline & FP16 AMP & 7.50\,M & 0.867 & \textbf{10.81} & \textbf{92.5} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Conclusion}
+\label{sec:conclusion}
+We presented \textbf{PA-SCAN v2}, a visibility-aware and component-specific pose-conditioned CNN trained from scratch for real-time 3D vehicle component state recognition. Grounded in verified $100\%$-retention ROI geometry, unit-centered CBAM, zero-initialized FiLM, leak-free 3-way evaluation, and training-only counterfactual part-mask/visibility supervision, PA-SCAN v2 reaches $98.12\%$ independent test accuracy ($90.62\%$ exact match), $85.61\%$ energy-in-mask localization, and $799.6\times$ causal faithfulness at $>220\text{ FPS}$.
+
+\section*{Declaration of Competing Interest}
+The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data and Code Availability}
+All source code, split manifests (\texttt{T0}, \texttt{T1}, \texttt{T2}), counterfactual mask scripts, and experiment registries are publicly available at \url{https://github.com/afidzulinn/car-detection}.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

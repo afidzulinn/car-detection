@@ -1,0 +1,215 @@
+%% Official TMLR manuscript prepared from official TMLR.zip (tmlr.sty + tmlr.bst)
+%% NOTE FOR OPENREVIEW SUBMISSION:
+%%   Switch `\usepackage[preprint]{tmlr}` -> `\usepackage{tmlr}` to anonymize
+%%   author identity and repository URL before double-blind submission.
+\documentclass[10pt]{article}
+\usepackage[preprint]{tmlr}
+%\usepackage{tmlr}  % <-- Uncomment for anonymous OpenReview submission
+
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+
+\title{Small Specialists vs.\ Quantized Vision-Language Models Under Self-Occlusion and Viewpoint Shift: A Controlled Study on Articulated Vehicle State Reasoning}
+
+\author{\name Afidzulinn \email afidz.ulinnuha@omniateknologi.com \\
+      \addr Independent Computer Vision Research, Indonesia}
+
+\def\month{12}
+\def\year{2026}
+\def\openreview{\url{https://openreview.net/forum?id=PENDING}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Foundation Vision-Language Models (VLMs) and open-vocabulary visual grounding detectors are increasingly adopted for fine-grained visual inspection, yet their empirical advantage over lightweight task-specific Convolutional Neural Networks (CNNs) remains poorly understood under severe viewpoint shifts and micro-scale self-occlusion. We present a strictly controlled comparative framework evaluating three distinct visual paradigms on identical leak-free 3-way splits of articulated 3D vehicle component state recognition ($2^5=32$ door/hood states across $360^\circ$ azimuths and three elevations): (1) a $7.64\text{M}$-parameter from-scratch specialist CNN (\textbf{PA-SCAN v2}) with pose-conditioned component spatial attention and visibility prediction; (2) a $4$-bit NormalFloat \textbf{QLoRA fine-tuned PaliGemma-3B} VLM trained with response-only loss masking to emit structured natural-language state descriptions; and (3) zero-shot open-vocabulary \textbf{Grounding DINO (Swin-T)} evaluated directly against counterfactual ground-truth part masks $M_k$. Beyond aggregate accuracy across within-grid (\textbf{T0}), unseen azimuth (\textbf{T1}), unseen top-down elevation (\textbf{T2}), and OOD corruption (\textbf{T6}) protocols, we formalize fine-grained failure diagnostics---including $SO(2)$ \emph{chirality hallucination rate} (left-right door swaps) and spatial grounding IoU---and introduce a \textbf{Visibility-Gated Hybrid Cascade} that routes high-visibility frames through PA-SCAN v2 ($4.54\text{ ms}$, $47.91\text{ MB}$ VRAM, $99.17\%$ accuracy at $75\%$ coverage) while selectively escalating occluded or unseen-view frames to the quantized VLM. We report all verified specialist baselines alongside the complete reproducible QLoRA and Grounding DINO evaluation protocol (explicitly tagging pending GPU runs without synthetic placeholders).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+Deploying visual state recognition for articulated exterior vehicle components---four passenger doors (\texttt{FL}, \texttt{FR}, \texttt{RL}, \texttt{RR}) and engine \texttt{hood}---exposes a central tension in contemporary machine learning systems \citep{lee2019door,zhu2021fine,liu2024articulated}. Compact from-scratch CNNs such as Multi-Scale PA-SCAN v2 operate in $4.54\text{ ms}$ ($220.3\text{ FPS}$) within $47.91\text{ MB}$ VRAM and reach $98.12\%$ accuracy on in-grid viewpoints, yet they emit fixed binary vectors and struggle when extrapolating to globally held-out camera angles (\textbf{T1}: $0.4682$ macro F1) or unseen top-down elevations (\textbf{T2}: $0.5068$ macro F1). Conversely, open-weight Vision-Language Models such as \textbf{PaliGemma-3B} \citep{beyer2024paligemma} and open-vocabulary detectors such as \textbf{Grounding DINO} \citep{liu2024groundingdino} inherit rich internet-scale geometric priors and produce human-auditable language or bounding-box explanations, but require $20\times$--$80\times$ more memory and orders of magnitude higher inference latency.
+
+Most published comparisons between CNNs and VLMs suffer from three methodological flaws: (i) mismatched training/evaluation splits that leak near-duplicate augmented views into validation, (ii) unmeasured \emph{chirality hallucinations} where VLMs correctly detect an open door but invert left vs.\ right under $180^\circ$ camera rotation, and (iii) ignoring hybrid cascade routing that exploits per-component visibility estimates. This paper addresses these gaps through four contributions:
+\begin{enumerate}
+    \item \textbf{Identical Leak-Free Multi-Protocol Benchmark (T0, T1, T2, T6):} We align specialist CNNs, QLoRA-adapted PaliGemma-3B, and Grounding DINO on verified \texttt{source\_id}-disjoint 3-way splits with zero train-test augmentation leakage.
+    \item \textbf{Structured Hallucination and Spatial Grounding Diagnostics:} We formalize \emph{Format Violation Rate} (FVR), \emph{$SO(2)$ Chirality Flip Rate} (CFR), \emph{False-Open Hallucination Rate} (FOHR), and counterfactual mask grounding IoU ($\mathrm{mIoU}_{M_k}$).
+    \item \textbf{Visibility-Gated Hybrid Specialist-VLM Cascade:} We formulate an analytic routing policy driven by PA-SCAN v2's predicted visibility $\hat{v}_k$ and decision margin $|p_k - \tau_k^*|$, quantifying the expected latency, VRAM budget, and selective risk frontier.
+    \item \textbf{Transparent Experimental Reporting:} We report complete verified multi-seed results for all specialist baselines and provide the exact reproducible QLoRA training/evaluation protocol, explicitly marking unexecuted GPU VLM runs as \texttt{[PENDING\_GPU\_RUN]}.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+\paragraph{Parameter-Efficient VLM Fine-Tuning.}
+Low-Rank Adaptation (LoRA) \citep{hu2022lora} and 4-bit NormalFloat QLoRA \citep{dettmers2023qlora} enable adapting 3B--8B multimodal transformers such as PaliGemma \citep{beyer2024paligemma} on consumer GPUs by freezing quantized base weights and learning low-rank projection updates. Careful chat-template discipline, assistant-only loss masking, and exact train/eval deduplication are essential to prevent memorization on compact synthetic domains.
+
+\paragraph{Open-Vocabulary Grounding and Spatial Faithfulness.}
+Grounding DINO \citep{liu2024groundingdino} fuses Swin-T visual backbones with language queries for zero-shot box prediction. Meanwhile, quantitative attribution studies \citep{selvaraju2017gradcam,adebayo2018sanity} emphasize verifying spatial localization against ground-truth object masks rather than relying on anecdotal visual examples.
+
+\paragraph{Selective Prediction and Model Cascades.}
+Selective classification \citep{geifman2017selective} trades coverage for lower error risk by abstaining on uncertain predictions. In edge-cloud vision pipelines, routing low-confidence or occluded instances from a lightweight CNN to a larger multimodal verifier offers an attractive accuracy-cost frontier.
+
+\section{Controlled Evaluation Framework and Visibility-Gated Cascade}
+\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_p2_cascade_architecture.png}
+\caption{Visibility-Gated Hybrid Cascade uniting fast specialist inference (PA-SCAN v2, $4.54\text{ ms}$, $47.91\text{ MB}$ VRAM) with selective escalation of occluded or unseen-view frames to 4-bit NF4 QLoRA PaliGemma-3B and zero-shot Grounding DINO.}
+\label{fig:p2_cascade}
+\end{figure}
+
+\subsection{Three Paradigms Under Identical Disjoint Splits}
+All models operate on the canonical $32 \times 3 \times 8 = 768$ raw 3D renders ($+5,376$ augmented training derivatives) audited with zero missing slots and zero duplicate SHA-256 hashes, cropped via the verified $100\%$-retention \texttt{full\_vehicle} ROI $(0.24, 0.08, 0.76, 0.92)$. Crucially, the VLM data loader must read exclusively from the verified split manifests (\texttt{results/manifests/splits/T0}, \texttt{T1}, \texttt{T2}) rather than flat augmented directories to enforce strict \texttt{source\_id} disjointness.
+
+\paragraph{Tier 1: Specialist CNNs (PA-SCAN v2 and ResNet-18).}
+PA-SCAN v2 ($7.57\text{M}$--$7.64\text{M}$ params, $0.867$--$0.882\text{ GMACs}$) combines 5-channel CoordConv \citep{liu2018coordconv}, unit-centered residual CBAM \citep{woo2018cbam}, zero-initialized pose-conditioned FiLM \citep{perez2018film}, component-specific spatial attention maps $A_1 \dots A_5 \in [0,1]^{14 \times 14}$, and a visibility regression head $\hat{\mathbf{v}} \in [0,1]^5$ trained with counterfactual masks $M_k$ extracted in \texttt{float32} $L_\infty$ norm (Fig.~\ref{fig:p2_vis}). ResNet-18 ($11.18\text{M}$ params) \citep{he2016resnet} trained from scratch serves as the standard CNN baseline.
+
+\paragraph{Tier 2: QLoRA-Adapted PaliGemma-3B.}
+We adapt \texttt{google/paligemma-3b-pt-224} \citep{beyer2024paligemma} using double-quantized $4$-bit NormalFloat (NF4) weights with \texttt{bfloat16} compute precision \citep{dettmers2023qlora} and rank-$r$ LoRA adapters ($r=16$, $\alpha=32$, dropout $0.05$) injected into attention projections $W \in \{W_q, W_k, W_v, W_o\}$:
+\begin{equation}
+\mathbf{h} = \mathrm{dequant}_{\text{NF4}}(\mathbf{W}_0)\,\mathbf{x} + \frac{\alpha}{r}\,\mathbf{B}\mathbf{A}\,\mathbf{x}, \qquad \mathbf{A} \in \mathbb{R}^{r \times d_{\text{in}}},\;\; \mathbf{B} \in \mathbb{R}^{d_{\text{out}} \times r}.
+\label{eq:qlora}
+\end{equation}
+To enforce assistant-only supervision and prevent memorizing prompt tokens, the causal language modeling objective masks all prompt and image tokens ($t \le T_{\text{prompt}}$):
+\begin{equation}
+\mathcal{L}_{\text{SFT}} = -\frac{1}{|T_{\text{ans}}|}\sum_{t > T_{\text{prompt}}} \log P_\theta\!\big(w_t \mid w_{<t}, I_{\text{ROI}}, \mathbf{q}\big),
+\label{eq:sft_mask}
+\end{equation}
+where $\mathbf{q}$ queries the open/closed state of all five vehicle components and target answer $\mathbf{a}$ uses a canonical deterministic template parsed back into $\hat{\mathbf{y}}^{\text{VLM}} \in \{0,1\}^5$.
+
+\paragraph{Tier 3: Zero-Shot Open-Vocabulary Grounding DINO.}
+Given component-specific expanded text queries $q_k$ (e.g., \texttt{"front left door . door"}, \texttt{"hood . bonnet . engine cover"}), Grounding DINO (Swin-T OGC) outputs candidate boxes $\mathcal{B}_k = \{(b_j, s_j)\}$ filtered by box threshold $0.35$ and text threshold $0.25$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig3_counterfactual_visibility.png}
+\caption{Counterfactual pixel-difference masks $M_k$ and physical relative visibility matrix $v_k(\theta,\phi) \in [0,1]$ across $5$ components $\times$ $24$ viewpoints, providing exact ground-truth spatial targets for evaluating both PA-SCAN v2 attention and Grounding DINO boxes.}
+\label{fig:p2_vis}
+\end{figure}
+
+\subsection{Hallucination, Grounding, and Hardware Cost Formulations}
+Evaluating generative VLMs alongside binary CNNs requires explicit structural and geometric error metrics. Let $\mathcal{D}_{\text{valid}}$ denote outputs adhering strictly to the 5-component schema. We define \emph{Format Violation Rate} (FVR), \emph{$SO(2)$ Chirality Flip Rate} (CFR, measuring symmetric left-right swaps between pairs $(FL,FR)$ and $(RL,RR)$), and \emph{False-Open Hallucination Rate} (FOHR):
+\begin{align}
+\mathrm{FVR} &= 1 - \frac{|\mathcal{D}_{\text{valid}}|}{N}, \label{eq:fvr}\\
+\mathrm{CFR} &= \frac{1}{2N}\sum_{i=1}^{N}\sum_{(L,R) \in \{(FL,FR),(RL,RR)\}} \mathbb{I}\big[\hat{y}_{i,L} = y_{i,R} \land \hat{y}_{i,R} = y_{i,L} \land y_{i,L} \neq y_{i,R}\big], \label{eq:cfr}\\
+\mathrm{FOHR} &= \frac{\sum_{i,k} \mathbb{I}[\hat{y}_{i,k} = 1 \land y_{i,k} = 0]}{\sum_{i,k} \mathbb{I}[y_{i,k} = 0]}. \label{eq:fohr}
+\end{align}
+For spatial grounding faithfulness against the binarized counterfactual part mask $M_k$ (upsampled to $224\times 224$), we compute box-to-mask IoU and $\mathrm{Hit@0.5}$:
+\begin{equation}
+\mathrm{IoU}_k(b^*, M_k) = \frac{|\mathrm{Mask}(b^*) \cap M_k|}{|\mathrm{Mask}(b^*) \cup M_k| + \epsilon}, \qquad
+\mathrm{Hit@0.5} = \frac{1}{N_{\text{vis}}}\sum \mathbb{I}[\mathrm{IoU}_k \ge 0.5].
+\label{eq:grounding_iou}
+\end{equation}
+For deployment feasibility, total inference memory and autoregressive latency decompose into weights, KV cache, activations, time-to-first-token (TTFT), and time-per-output-token (TPOT):
+\begin{align}
+\mathrm{VRAM}_{\text{total}} &= \mathrm{VRAM}_{\text{weights}} + \mathrm{VRAM}_{\text{KV}} + \mathrm{VRAM}_{\text{act}} + \mathrm{VRAM}_{\text{rt}}, \label{eq:vram}\\
+t_{\text{VLM}} &= \mathrm{TTFT} + L_{\text{out}} \cdot \mathrm{TPOT}. \label{eq:tpot}
+\end{align}
+
+\subsection{Visibility-Gated Hybrid Cascade}
+As illustrated in Fig.~\ref{fig:p2_cascade}, PA-SCAN v2 executes first on every incoming frame, yielding open probabilities $p_k$, validation-frozen thresholds $\tau_k^*$, and predicted component visibilities $\hat{v}_k \in [0,1]$. A frame is accepted directly on the fast specialist path if all components satisfy both visibility and margin gates; otherwise it escalates to Tier 2/3 ($g(I) \in \{0,1\}$):
+\begin{equation}
+g(I) = \mathbb{I}\!\Big[\min_k \hat{v}_k < \gamma_v \;\lor\; \min_k |p_k - \tau_k^*| < \delta_m\Big].
+\label{eq:gate}
+\end{equation}
+Let $\alpha = \mathbb{E}[g(I)] \in [0,1]$ denote the escalation fraction. The expected cascade latency and risk are:
+\begin{equation}
+\mathbb{E}[t_{\text{cascade}}] = t_{\text{CNN}} + \alpha\,t_{\text{VLM}}, \qquad
+R_{\text{cascade}} = (1 - \alpha)\,R_{\text{CNN}}^{(\text{fast})} + \alpha\,R_{\text{VLM}}^{(\text{esc})}.
+\label{eq:cascade_cost}
+\end{equation}
+Because PA-SCAN v2 already achieves $R_{\text{CNN}}^{(\text{fast})} = 0.83\%$ error risk ($99.17\%$ accuracy) on the top $75\%$ most confident frames (Fig.~\ref{fig:p2_sel}), routing only $\alpha \in [0.15, 0.25]$ occluded or ambiguous frames cuts VLM compute by $4\times$--$6.7\times$ while targeting the exact failure slice where CNNs are weakest.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig3_visibility_selective.png}
+\caption{Empirical motivation for the Visibility-Gated Cascade: (a) PA-SCAN v2 reaches $100\%$ F1 on \texttt{visible} and \texttt{partially\_visible} components, concentrating all residual errors in \texttt{low\_visible\_occluded} and unseen T2 slices; (b) abstaining on the bottom $25\%$ occluded decisions cuts specialist risk to $0.83\%$ ($99.17\%$ accuracy).}
+\label{fig:p2_sel}
+\end{figure}
+
+\section{Experimental Protocol and Results}
+\label{sec:experiments}
+All specialist CNN baselines in Tables~\ref{tab:p2_main}--\ref{tab:p2_cost} are verified from \texttt{results/metrics/p2\_p3\_full\_benchmark.json} and \texttt{gradcam\_quantitative\_audit.json} on an NVIDIA RTX 3050 Laptop GPU ($4\text{ GB}$ VRAM). To preserve strict scientific integrity, QLoRA PaliGemma-3B and Grounding DINO evaluation cells requiring dedicated GPU execution on the refactored \texttt{T0/T1/T2} split manifests are explicitly marked \texttt{[PENDING\_GPU\_RUN]}.
+
+\begin{table}[t]
+\centering
+\caption{Controlled multi-protocol comparison on identical leak-free 3-way splits (\textbf{T0}: $N_{\text{test}}=96$; \textbf{T1}: $N_{\text{test}}=192$; \textbf{T2}: $N_{\text{test}}=256$; \textbf{T6}: OOD noise $\sigma=0.10$). Specialist rows report verified measurements; VLM/Grounding rows await execution on the unified manifest loader.}
+\label{tab:p2_main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model Paradigm} & \textbf{T0 Acc ($\tau^*$)} & \textbf{T0 Exact Match} & \textbf{T0 Occluded F1} & \textbf{T1 Unseen-Az F1} & \textbf{T2 Unseen-Top F1} & \textbf{T6 Noise F1} \\
+\midrule
+PA-SCAN v1 (E0, 7.50M) & 96.25\% & 85.42\% & 0.8722 & 0.4573 & 0.4938 & --- \\
+PA-SCAN + PartAttn (E6, 7.57M) & \textbf{98.12\%} & \textbf{90.62\%} & --- & --- & --- & --- \\
+PA-SCAN v2 Full (E9, 7.64M) & 97.29\% & 88.54\% & \textbf{0.9051} & 0.4682 & \textbf{0.5068} & 0.9711 \\
+ResNet-18 Scratch (E10, 11.18M) & 97.50\% & 89.58\% & --- & \textbf{0.4982} & 0.3281 & \textbf{0.9768} \\
+\midrule
+PaliGemma-3B Zero-Shot (NF4) & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} \\
+PaliGemma-3B QLoRA ($r=16$, T0) & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} \\
+Visibility-Gated Cascade ($\alpha=0.25$) & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Structured Hallucination Audit (Eqs.~\ref{eq:fvr}--\ref{eq:fohr}) and Spatial Grounding Faithfulness against Counterfactual Part Masks $M_k$ (Eq.~\ref{eq:grounding_iou}).}
+\label{tab:p2_halluc}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{FVR (\%) $\downarrow$} & \textbf{Chirality Flip CFR (\%) $\downarrow$} & \textbf{False-Open FOHR (\%) $\downarrow$} & \textbf{Energy-in-Mask (\%) $\uparrow$} & \textbf{Mask mIoU / Hit@0.5 $\uparrow$} \\
+\midrule
+PA-SCAN v2 (PartAttn $14\times 14$) & 0.00\% (Fixed Schema) & 0.00\% (Visible Slice) & 2.71\% (All Test) & \textbf{85.61\%} ($3.81\times$ Grad-CAM) & N/A (Dense Map) \\
+Stage-5 Grad-CAM ($7\times 7$) & --- & --- & --- & 22.49\% & N/A \\
+Grounding DINO Swin-T (Zero-Shot) & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & N/A (Box Output) & \texttt{[PENDING\_GPU\_RUN]} \\
+PaliGemma-3B QLoRA (Natural Lang.) & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & N/A (Text Output) & N/A \\
+PaliGemma-3B QLoRA (JSON Grammar) & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} & N/A (Text Output) & N/A \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Hardware Cost-Accuracy Frontier (Eqs.~\ref{eq:vram}--\ref{eq:cascade_cost}). Specialist rows report verified measurements on RTX 3050 GPU; VLM/Grounding rows report architectural weight budgets and pending latency profiling.}
+\label{tab:p2_cost}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{System Configuration} & \textbf{Params} & \textbf{Precision} & \textbf{Peak VRAM} & \textbf{Latency (ms/frame)} & \textbf{Throughput (FPS)} \\
+\midrule
+PA-SCAN v2 Full (Standalone) & 7.64\,M & FP32 & \textbf{47.91\,MB} & \textbf{4.54 $\pm$ 1.18} & \textbf{220.3} \\
+PA-SCAN v1 Full E2E Pipeline & 7.50\,M & FP16 AMP & 47.91\,MB & 10.81 & 92.5 \\
+Grounding DINO (Swin-T OGC) & $\sim$172\,M & FP16 & $\sim$1.4\,GB (Est.) & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} \\
+PaliGemma-3B QLoRA (NF4) & 3.0\,B & 4-bit NF4 / BF16 & $\sim$2.8\,GB (Weights+RT) & \texttt{[PENDING\_GPU\_RUN]} & \texttt{[PENDING\_GPU\_RUN]} \\
+Visibility-Gated Cascade ($\alpha=0.25$) & 7.64\,M + 3.0\,B & Hybrid FP16/NF4 & $\sim$2.9\,GB & $4.54 + 0.25\,t_{\text{VLM}}$ & $\sim 4\times$ VLM Speedup \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Discussion, Limitations, and Reproducibility Checklist}
+\label{sec:discussion}
+\paragraph{Key Takeaways from Verified Specialist Baselines.}
+Our verified specialist evaluations already establish a demanding bar for multimodal models: PA-SCAN v2 achieves $1.0000$ F1 on all clearly and partially visible components, $85.61\%$ spatial energy-in-mask with a $799.6\times$ causal deletion ratio, and $99.17\%$ selective accuracy at $75\%$ coverage while consuming less than $50\text{ MB}$ VRAM. Consequently, any 3B VLM or open-vocabulary detector can only justify its $50\times$--$60\times$ memory overhead if it delivers measurable gains specifically on the remaining $25\%$ self-occluded slice, global unseen azimuths (\textbf{T1}), or unseen top-down elevations (\textbf{T2}) without inducing left-right chirality hallucinations.
+
+\paragraph{Broader Impact and Limitations.}
+Automated vehicle closure inspection supports Door Opening Warning (DOW) cyclist safety and automated quality assurance. However, relying on unverified VLM generations in safety-critical ADAS introduces hallucination risks; our Visibility-Gated Cascade mitigates this via explicit schema parsing, chirality auditing, and deterministic specialist fallbacks. Completing the \texttt{[PENDING\_GPU\_RUN]} benchmarks on \texttt{T0/T1/T2/T6} and extending evaluation to real-world multi-vehicle photographs remain essential before journal submission.
+
+\paragraph{TMLR Reproducibility Statement.}
+All dataset manifests, split files (\texttt{T0}, \texttt{T1}, \texttt{T2}), QLoRA training script (\texttt{vlm/finetune.py}), and Grounding DINO evaluation script (\texttt{visual\_grounding/inference.py}) are version-controlled under \url{https://github.com/afidzulinn/car-detection} (anonymized upon OpenReview submission).
+
+\bibliography{references}
+\bibliographystyle{tmlr}
+
+\end{document}

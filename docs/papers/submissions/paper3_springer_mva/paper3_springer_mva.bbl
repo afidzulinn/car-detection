@@ -1,0 +1,184 @@
+%% BioMed_Central_Bib_Style_v1.01
+
+\begin{thebibliography}{10}
+% BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
+\ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
+\ifx \binits  \undefined \def \binits#1{#1}\fi
+\ifx \bauthor  \undefined \def \bauthor#1{#1}\fi
+\ifx \batitle  \undefined \def \batitle#1{#1}\fi
+\ifx \bjtitle  \undefined \def \bjtitle#1{#1}\fi
+\ifx \bvolume  \undefined \def \bvolume#1{\textbf{#1}}\fi
+\ifx \byear  \undefined \def \byear#1{#1}\fi
+\ifx \bissue  \undefined \def \bissue#1{#1}\fi
+\ifx \bfpage  \undefined \def \bfpage#1{#1}\fi
+\ifx \blpage  \undefined \def \blpage #1{#1}\fi
+\ifx \burl  \undefined \def \burl#1{\textsf{#1}}\fi
+\ifx \doiurl  \undefined \def \doiurl#1{\url{https://doi.org/#1}}\fi
+\ifx \betal  \undefined \def \betal{\textit{et al.}}\fi
+\ifx \binstitute  \undefined \def \binstitute#1{#1}\fi
+\ifx \binstitutionaled  \undefined \def \binstitutionaled#1{#1}\fi
+\ifx \bctitle  \undefined \def \bctitle#1{#1}\fi
+\ifx \beditor  \undefined \def \beditor#1{#1}\fi
+\ifx \bpublisher  \undefined \def \bpublisher#1{#1}\fi
+\ifx \bbtitle  \undefined \def \bbtitle#1{#1}\fi
+\ifx \bedition  \undefined \def \bedition#1{#1}\fi
+\ifx \bseriesno  \undefined \def \bseriesno#1{#1}\fi
+\ifx \blocation  \undefined \def \blocation#1{#1}\fi
+\ifx \bsertitle  \undefined \def \bsertitle#1{#1}\fi
+\ifx \bsnm \undefined \def \bsnm#1{#1}\fi
+\ifx \bsuffix \undefined \def \bsuffix#1{#1}\fi
+\ifx \bparticle \undefined \def \bparticle#1{#1}\fi
+\ifx \barticle \undefined \def \barticle#1{#1}\fi
+\bibcommenthead
+\ifx \bconfdate \undefined \def \bconfdate #1{#1}\fi
+\ifx \botherref \undefined \def \botherref #1{#1}\fi
+\ifx \url \undefined \def \url#1{\textsf{#1}}\fi
+\ifx \bchapter \undefined \def \bchapter#1{#1}\fi
+\ifx \bbook \undefined \def \bbook#1{#1}\fi
+\ifx \bcomment \undefined \def \bcomment#1{#1}\fi
+\ifx \oauthor \undefined \def \oauthor#1{#1}\fi
+\ifx \citeauthoryear \undefined \def \citeauthoryear#1{#1}\fi
+\ifx \endbibitem  \undefined \def \endbibitem {}\fi
+\ifx \bconflocation  \undefined \def \bconflocation#1{#1}\fi
+\ifx \arxivurl  \undefined \def \arxivurl#1{\textsf{#1}}\fi
+\csname PreBibitemsHook\endcsname
+
+%%% 1
+\bibitem[\protect\citeauthoryear{Lee et~al.}{2019}]{lee2019door}
+\begin{barticle}
+\bauthor{\bsnm{Lee}, \binits{J.}},
+\bauthor{\bsnm{Park}, \binits{S.}},
+\bauthor{\bsnm{Kim}, \binits{K.}}:
+\batitle{Vision-based vehicle door state detection for preventing dooring
+  accidents using deep convolutional networks}.
+\bjtitle{Sensors}
+\bvolume{19}(\bissue{18}),
+\bfpage{3912}
+(\byear{2019})
+\end{barticle}
+\endbibitem
+
+%%% 2
+\bibitem[\protect\citeauthoryear{Simon et~al.}{2020}]{simon2020surrounding}
+\begin{bchapter}
+\bauthor{\bsnm{Simon}, \binits{M.}},
+\bauthor{\bsnm{Amende}, \binits{K.}},
+\bauthor{\bsnm{Gross}, \binits{H.}}:
+\bctitle{Surrounding vehicle door opening warning for cyclist protection in
+  urban autonomous driving}.
+In: \bbtitle{Proceedings of the IEEE Intelligent Vehicles Symposium (IV)},
+pp. \bfpage{1142}--\blpage{1148}
+(\byear{2020})
+\end{bchapter}
+\endbibitem
+
+%%% 3
+\bibitem[\protect\citeauthoryear{Wang et~al.}{2022}]{wang2022mobility}
+\begin{barticle}
+\bauthor{\bsnm{Wang}, \binits{Z.}},
+\bauthor{\bsnm{Gupta}, \binits{R.}},
+\bauthor{\bsnm{Han}, \binits{K.}}:
+\batitle{Mobility digital twin: Concept, architecture, case study, and future
+  challenges}.
+\bjtitle{IEEE Internet of Things Journal}
+\bvolume{9}(\bissue{18}),
+\bfpage{17452}--\blpage{17467}
+(\byear{2022})
+\end{barticle}
+\endbibitem
+
+%%% 4
+\bibitem[\protect\citeauthoryear{Liu et~al.}{2024}]{liu2024articulated}
+\begin{bchapter}
+\bauthor{\bsnm{Liu}, \binits{J.}},
+\bauthor{\bsnm{Mahdavi}, \binits{S.}},
+\bauthor{\bsnm{Savva}, \binits{A.}}:
+\bctitle{Articulated 3d part state estimation and digital twin synchronization
+  from multi-view imagery}.
+In: \bbtitle{Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)},
+pp. \bfpage{4120}--\blpage{4130}
+(\byear{2024})
+\end{bchapter}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Tobin et~al.}{2017}]{tobin2017domain}
+\begin{bchapter}
+\bauthor{\bsnm{Tobin}, \binits{J.}},
+\bauthor{\bsnm{Fong}, \binits{R.}},
+\bauthor{\bsnm{Ray}, \binits{A.}},
+\bauthor{\bsnm{Schneider}, \binits{J.}},
+\bauthor{\bsnm{Zaremba}, \binits{W.}},
+\bauthor{\bsnm{Abbeel}, \binits{P.}}:
+\bctitle{Domain randomization for transferring deep neural networks from
+  simulation to the real world}.
+In: \bbtitle{Proceedings of the IEEE/RSJ International Conference on
+  Intelligent Robots and Systems (IROS)},
+pp. \bfpage{23}--\blpage{30}
+(\byear{2017})
+\end{bchapter}
+\endbibitem
+
+%%% 6
+\bibitem[\protect\citeauthoryear{Zhu et~al.}{2021}]{zhu2021fine}
+\begin{barticle}
+\bauthor{\bsnm{Zhu}, \binits{H.}}, \betal:
+\batitle{Fine-grained vehicle attribute and component state recognition in
+  intelligent transportation systems}.
+\bjtitle{IEEE Transactions on Intelligent Transportation Systems}
+\bvolume{22}(\bissue{9}),
+\bfpage{5610}--\blpage{5622}
+(\byear{2021})
+\end{barticle}
+\endbibitem
+
+%%% 7
+\bibitem[\protect\citeauthoryear{Miao et~al.}{2021}]{miao2021parsing}
+\begin{bchapter}
+\bauthor{\bsnm{Miao}, \binits{Z.}}, \betal:
+\bctitle{Robust {2D/3D} vehicle parsing in arbitrary camera views for {CVIS}}.
+In: \bbtitle{Proceedings of the IEEE/CVF International Conference on Computer
+  Vision (ICCV)}
+(\byear{2021})
+\end{bchapter}
+\endbibitem
+
+%%% 8
+\bibitem[\protect\citeauthoryear{Kim et~al.}{2022}]{kim2022synthetic}
+\begin{bchapter}
+\bauthor{\bsnm{Kim}, \binits{H.}}, \betal:
+\bctitle{Learning from synthetic vehicles}.
+In: \bbtitle{Proceedings of the IEEE/CVF Winter Conference on Applications of
+  Computer Vision (WACV) Workshops}
+(\byear{2022})
+\end{bchapter}
+\endbibitem
+
+%%% 9
+\bibitem[\protect\citeauthoryear{Liu et~al.}{2022}]{liu2022partseg}
+\begin{bchapter}
+\bauthor{\bsnm{Liu}, \binits{Q.}}, \betal:
+\bctitle{Learning part segmentation through unsupervised domain adaptation from
+  synthetic vehicles}.
+In: \bbtitle{Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}
+(\byear{2022})
+\end{bchapter}
+\endbibitem
+
+%%% 10
+\bibitem[\protect\citeauthoryear{Guo et~al.}{2017}]{guo2017calibration}
+\begin{botherref}
+\oauthor{\bsnm{Guo}, \binits{C.}},
+\oauthor{\bsnm{Pleiss}, \binits{G.}},
+\oauthor{\bsnm{Sun}, \binits{Y.}},
+\oauthor{\bsnm{Weinberger}, \binits{K.Q.}}:
+On calibration of modern neural networks.
+Proceedings of the International Conference on Machine Learning (ICML),
+1321--1330
+(2017)
+\end{botherref}
+\endbibitem
+
+\end{thebibliography}

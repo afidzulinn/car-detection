@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 305" width="980" height="305" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr3" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#334155"/>
+    </marker>
+    <marker id="arr3b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="305" fill="#ffffff"/>
+  <text x="490" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">SyncTwin-Vision: End-to-End Real-Time Browser-to-Digital-Twin Pipeline &amp; Temporal Hysteresis Architecture</text>
+
+  <!-- Box 1: Browser Capture -->
+  <rect x="16" y="46" width="166" height="122" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="99" y="67" text-anchor="middle" font-size="9.6" font-weight="700" fill="#1d4ed8">1. Client Capture (MV3)</text>
+  <text x="99" y="84" text-anchor="middle" font-size="8.2" fill="#334155">Chrome Extension Streamer</text>
+  <text x="99" y="99" text-anchor="middle" font-size="8" fill="#475569">- Explicit isStreaming Guard</text>
+  <text x="99" y="113" text-anchor="middle" font-size="8" fill="#475569">- Anti-Mirroring Tab Filter</text>
+  <text x="99" y="127" text-anchor="middle" font-size="8" fill="#475569">- Least-Privilege Permissions</text>
+  <text x="99" y="144" text-anchor="middle" font-size="8" font-weight="600" fill="#1e40af">JPEG/WebP over WebSocket</text>
+  <text x="99" y="158" text-anchor="middle" font-size="7.8" fill="#64748b">vehicle_id session tag</text>
+
+  <!-- Box 2: FastAPI Security & Session Isolation -->
+  <rect x="206" y="46" width="174" height="122" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="293" y="67" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0f172a">2. FastAPI Ingestion Tier</text>
+  <text x="293" y="84" text-anchor="middle" font-size="8.2" fill="#334155">Hardened Real-Time Gateway</text>
+  <text x="293" y="99" text-anchor="middle" font-size="8" fill="#475569">- ALLOWED_ORIGINS CORS</text>
+  <text x="293" y="113" text-anchor="middle" font-size="8" fill="#475569">- HTTP 503 Readiness Guard</text>
+  <text x="293" y="127" text-anchor="middle" font-size="8" fill="#475569">- SessionStateStore (Isolated</text>
+  <text x="293" y="139" text-anchor="middle" font-size="8" fill="#475569">  per vehicle_id stream)</text>
+  <text x="293" y="157" text-anchor="middle" font-size="8" font-weight="600" fill="#059669">Zero Cross-Client State Leak</text>
+
+  <!-- Box 3: Adaptive ROI + FP16 AMP Inference -->
+  <rect x="404" y="46" width="186" height="122" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="497" y="67" text-anchor="middle" font-size="9.6" font-weight="700" fill="#065f46">3. Vision Inference Engine</text>
+  <text x="497" y="84" text-anchor="middle" font-size="8.3" font-weight="600" fill="#0f172a">Adaptive / Full-Vehicle ROI</text>
+  <text x="497" y="99" text-anchor="middle" font-size="8.1" fill="#334155">+ PA-SCAN v2 (FP16 AMP)</text>
+  <text x="497" y="114" text-anchor="middle" font-size="8.1" fill="#065f46" font-weight="700">4.31-4.54 ms GPU | 47.9 MB VRAM</text>
+  <text x="497" y="129" text-anchor="middle" font-size="8.1" fill="#065f46" font-weight="700">10.81 ms Full E2E (92.5 FPS)</text>
+  <text x="497" y="145" text-anchor="middle" font-size="7.9" fill="#334155">Emits p_k = P(OPEN), c_k (Conf),</text>
+  <text x="497" y="158" text-anchor="middle" font-size="7.9" fill="#334155">visibility v_hat_k, pose (theta, phi)</text>
+
+  <!-- Box 4: Dual-Threshold Temporal Hysteresis -->
+  <rect x="614" y="46" width="176" height="122" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="702" y="67" text-anchor="middle" font-size="9.6" font-weight="700" fill="#92400e">4. Temporal Hysteresis</text>
+  <text x="702" y="84" text-anchor="middle" font-size="8.2" font-weight="600" fill="#78350f">Dual-Threshold State Machine</text>
+  <text x="702" y="101" text-anchor="middle" font-size="8.1" fill="#1e293b">CLOSED -&gt; OPEN: p_k &gt;= tau_open</text>
+  <text x="702" y="115" text-anchor="middle" font-size="8.1" fill="#1e293b">OPEN -&gt; CLOSED: p_k &lt;= tau_close</text>
+  <text x="702" y="131" text-anchor="middle" font-size="8" fill="#92400e">Deadband: [0.42, 0.58] (Delta=0.16)</text>
+  <text x="702" y="146" text-anchor="middle" font-size="8" fill="#475569">+ Visibility-Aware Hold Gate</text>
+  <text x="702" y="160" text-anchor="middle" font-size="7.9" font-weight="600" fill="#b45309">Suppresses 360-deg Stream Jitter</text>
+
+  <!-- Box 5: Digital Twin Sync -->
+  <rect x="814" y="46" width="150" height="122" rx="8" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="889" y="67" text-anchor="middle" font-size="9.6" font-weight="700" fill="#6d28d9">5. 3D Digital Twin</text>
+  <text x="889" y="84" text-anchor="middle" font-size="8.2" fill="#334155">Live Telemetry Dashboard</text>
+  <text x="889" y="101" text-anchor="middle" font-size="8" fill="#475569">- Synchronized 5-Part Rig</text>
+  <text x="889" y="115" text-anchor="middle" font-size="8" fill="#475569">- Explicit P(OPEN) vs Conf</text>
+  <text x="889" y="129" text-anchor="middle" font-size="8" fill="#475569">- Occlusion Alert Badges</text>
+  <text x="889" y="143" text-anchor="middle" font-size="8" fill="#475569">- Latency &amp; FPS Monitor</text>
+  <text x="889" y="160" text-anchor="middle" font-size="7.9" font-weight="600" fill="#6d28d9">Real-Time Inspection &amp; DOW</text>
+
+  <!-- Bottom Banner: Protocol T3 Cross-Vehicle & Sim-to-Real Extension -->
+  <rect x="16" y="198" width="948" height="90" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="490" y="218" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">Cross-Vehicle Generalization &amp; Sim-to-Real Adaptation Track (Protocol T3 Extension)</text>
+  <rect x="34" y="230" width="214" height="44" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="141" y="248" text-anchor="middle" font-size="8.4" font-weight="700" fill="#1e293b">Source Domain (Verified)</text>
+  <text x="141" y="263" text-anchor="middle" font-size="7.8" fill="#475569">SUV 3D Mesh (768 Raw / 6,144 Aug)</text>
+
+  <rect x="276" y="230" width="214" height="44" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="383" y="248" text-anchor="middle" font-size="8.4" font-weight="700" fill="#1e293b">Domain Randomization</text>
+  <text x="383" y="263" text-anchor="middle" font-size="7.8" fill="#475569">Paint, Lighting, Bg, Adaptive Vehicle BBox</text>
+
+  <rect x="518" y="230" width="214" height="44" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="625" y="248" text-anchor="middle" font-size="8.4" font-weight="700" fill="#1e293b">Target Unseen Meshes (T3-Sim)</text>
+  <text x="625" y="263" text-anchor="middle" font-size="7.8" fill="#475569">Sedan + Hatchback + MPV Geometries</text>
+
+  <rect x="760" y="230" width="186" height="44" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="853" y="248" text-anchor="middle" font-size="8.4" font-weight="700" fill="#1e293b">Real-World Test (T3-Real)</text>
+  <text x="853" y="263" text-anchor="middle" font-size="7.8" fill="#475569">Zero-Shot &amp; Few-Shot Real Photos</text>
+
+  <!-- Main Flow Arrows -->
+  <line x1="182" y1="107" x2="203" y2="107" stroke="#334155" stroke-width="1.6" marker-end="url(#arr3)"/>
+  <line x1="380" y1="107" x2="401" y2="107" stroke="#334155" stroke-width="1.6" marker-end="url(#arr3)"/>
+  <line x1="590" y1="107" x2="611" y2="107" stroke="#334155" stroke-width="1.6" marker-end="url(#arr3)"/>
+  <line x1="790" y1="107" x2="811" y2="107" stroke="#334155" stroke-width="1.6" marker-end="url(#arr3)"/>
+  <!-- Bottom T3 Arrows -->
+  <line x1="248" y1="252" x2="273" y2="252" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arr3b)"/>
+  <line x1="490" y1="252" x2="515" y2="252" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arr3b)"/>
+  <line x1="732" y1="252" x2="757" y2="252" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arr3b)"/>
+</svg>

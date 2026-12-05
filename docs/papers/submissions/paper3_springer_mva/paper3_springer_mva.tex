@@ -1,0 +1,189 @@
+%% Official Springer Nature manuscript for Machine Vision and Applications
+%% Prepared from official Springer_Nature.zip (sn-jnl.cls + sn-mathphys-num.bst)
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{manyfoot}
+
+\raggedbottom
+
+\begin{document}
+
+\title[SyncTwin-Vision: Real-Time Digital Twin Synchronization]{SyncTwin-Vision: Real-Time Visual-to-Digital-Twin Synchronization with Temporal Hysteresis Filtering and Cross-Vehicle Generalization for Articulated Vehicle Inspection}
+
+\author*[1]{\fnm{Afidzulinn}}\email{afidz.ulinnuha@omniateknologi.com}
+
+\affil*[1]{\orgdiv{Independent Computer Vision Research}, \orgname{Omnia Teknologi}, \orgaddress{\country{Indonesia}}}
+
+\abstract{Interactive 3D Digital Twins and automated vehicle inspection pipelines require continuous, flicker-free synchronization of exterior articulated component states---four passenger doors and engine hood---directly from live video streams. While frame-level convolutional classifiers achieve high accuracy on static benchmarks, deploying them in real-time browser-to-cloud telemetry exposes three practical bottlenecks: (1) high-frequency state flickering during continuous $360^\circ$ orbital camera motion when per-frame probabilities hover near a single decision threshold, (2) end-to-end streaming latency, session cross-contamination, and security vulnerabilities across browser capture and inference gateways, and (3) domain shift across unseen vehicle geometries and real-world lighting (\textbf{Protocol T3}). We present \textbf{SyncTwin-Vision}, a hardened end-to-end real-time synchronization architecture integrating a least-privilege Chrome Manifest V3 capture extension, a FastAPI WebSocket gateway with per-\texttt{vehicle\_id} session isolation (\texttt{SessionStateStore}), verified $100\%$-retention \texttt{full\_vehicle} ROI preprocessing, FP16 AMP Multi-Scale PA-SCAN v2 inference, and a \textbf{Dual-Threshold Temporal Hysteresis State Machine} ($\tau_{\text{open}}=0.58$, $\tau_{\text{close}}=0.42$, deadband $\Delta=0.16$) coupled with visibility-aware hold gating. Verified hardware benchmarks on an NVIDIA RTX 3050 Laptop GPU demonstrate $4.31$--$4.54\text{ ms}$ raw inference ($220$--$232\text{ FPS}$, $47.91\text{ MB}$ VRAM) and \textbf{10.81 ms end-to-end pipeline latency (92.5 FPS)} with $\le 0.19\%$ macro F1 degradation under Protocol T6 OOD corruptions. We further establish the formal mathematical bounds for hysteresis flip-rate suppression and specify the reproducible \textbf{Protocol T3} cross-vehicle and live-stream evaluation suite (explicitly marking unexecuted multi-mesh and video-jitter cells as pending).}
+
+\keywords{Digital Twin synchronization, Real-time computer vision, Temporal hysteresis filtering, Vehicle component inspection, Cross-vehicle generalization, Edge-to-cloud streaming}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+Real-time synchronization between physical vehicles (or interactive 3D simulators) and live Digital Twin telemetry dashboards is essential for automotive assembly inspection, smart showroom analytics, and Door Opening Warning (DOW) safety monitoring \cite{lee2019door,simon2020surrounding,wang2022mobility,liu2024articulated}. In production vision streams, achieving $>97\%$ static per-frame accuracy is necessary but insufficient. When an inspection camera orbits continuously around a vehicle across $360^\circ$ azimuths and changing elevations, far-side doors periodically transition into micro-scale self-occlusion where raw sigmoid probabilities oscillate around $\tau=0.50$, triggering jarring open/closed state flickering in the synchronized 3D replica.
+
+Beyond temporal instability, operational browser-to-GPU pipelines face stringent systems engineering requirements: end-to-end frame processing (capture, JPEG/WebP serialization, WebSocket transport, ROI cropping, neural inference, state debouncing, and telemetry dispatch) must stay well below the $16.6\text{ ms}$ ($60\text{ FPS}$) budget; concurrent vehicle streams must maintain strict state isolation without cross-session leakage; and the vision frontend must harden CORS origins, readiness probes, and least-privilege extension permissions. Finally, deploying beyond a single 3D vehicle asset requires systematic evaluation of cross-vehicle geometric shift (\textbf{Protocol T3}: unseen sedans, hatchbacks, and real-world photographs) using adaptive vehicle-centered ROI localization and domain randomization \cite{tobin2017domain}.
+
+This paper presents \textbf{SyncTwin-Vision}, contributing:
+\begin{enumerate}
+    \item A hardened, reproducible end-to-end streaming architecture (\texttt{extension/} + \texttt{backend/} + \texttt{frontend/}) achieving \textbf{10.81 ms} full pipeline latency (\textbf{92.5 FPS}) in FP16 AMP within $47.91\text{ MB}$ peak VRAM.
+    \item A mathematically grounded \textbf{Dual-Threshold Temporal Hysteresis State Machine} with visibility-aware hold gating, deriving explicit flip-rate suppression bounds and transition lag trade-offs.
+    \item A verified security, session-isolation, and unified confidence semantics layer separating $P(\text{OPEN})$ from predicted-class confidence $c_k$ across REST and WebSocket transports.
+    \item An adaptive vehicle-centered ROI and \textbf{Protocol T3} cross-vehicle / sim-to-real validation blueprint with transparent reporting of verified vs.\ pending benchmarks.
+\end{enumerate}
+
+\section{Related Work}\label{sec:related}
+Existing vision-based door state detectors \cite{lee2019door,zhu2021fine,simon2020surrounding} focus predominantly on static bounding-box classification from fixed street-level viewpoints, whereas multi-view 3D articulated part estimators \cite{miao2021parsing,liu2024articulated} prioritize offline geometric reconstruction over sub-$15\text{ ms}$ interactive streaming. Domain randomization \cite{tobin2017domain} and unsupervised domain adaptation from synthetic vehicles \cite{kim2022synthetic,liu2022partseg} demonstrate that synthetic 3D training corpora transfer effectively to unseen vehicle shapes when paired with color, illumination, and background perturbations. Probability calibration \cite{guo2017calibration} further underpins reliable threshold selection and temporal debouncing in streaming multi-label classifiers.
+
+\section{SyncTwin-Vision System Architecture and Formulation}\label{sec:method}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_p3_synctwin_system.png}
+\caption{End-to-end architecture of \textbf{SyncTwin-Vision} spanning least-privilege Chrome MV3 capture, hardened FastAPI \texttt{SessionStateStore} ingestion, FP16 AMP Multi-Scale PA-SCAN v2 inference ($10.81\text{ ms}$ E2E / $92.5\text{ FPS}$), Dual-Threshold Temporal Hysteresis filtering, 3D Digital Twin telemetry, and the Protocol T3 cross-vehicle generalization track.}
+\label{fig:p3_system}
+\end{figure*}
+
+\subsection{End-to-End Streaming Latency Budget and Session Hardening}
+As depicted in Fig.~\ref{fig:p3_system}, each streamed frame $I_t$ traverses five deterministic stages whose total end-to-end latency decomposes as:
+\begin{equation}
+T_{\text{E2E}} = T_{\text{cap}} + T_{\text{enc}} + T_{\text{ws}} + T_{\text{roi}} + T_{\text{inf}} + T_{\text{hyst}},
+\label{eq:e2e_lat}
+\end{equation}
+where $T_{\text{inf}}$ is GPU forward latency ($4.31$--$4.54\text{ ms}$) and $T_{\text{hyst}} < 0.05\text{ ms}$. To ensure production reliability and prevent concurrency races across simultaneous streams, the backend enforces:
+\begin{itemize}
+    \item \textbf{Per-Vehicle Session Isolation (\texttt{SessionStateStore}):} Every WebSocket connection binds to a scoped \texttt{vehicle\_id}, maintaining an independent hysteresis state vector $\mathbf{s}_t^{(v)} \in \{0,1\}^5$ so concurrent dashboards never overwrite each other's temporal history.
+    \item \textbf{Explicit Readiness and CORS Enforcement:} An explicit allowlist (\texttt{ALLOWED\_ORIGINS}) replaces wildcard CORS, and an HTTP \texttt{503} readiness guard rejects inference calls if model weights fail to initialize.
+    \item \textbf{Least-Privilege Capture Client:} The Chrome MV3 extension removes broad \texttt{<all\_urls>} host permissions, prevents dashboard self-mirroring loops, and cancels WebSocket reconnect timers cleanly via an explicit \texttt{isStreaming} flag.
+    \item \textbf{Unified Probability vs.\ Confidence Semantics:} Both REST and WebSocket payloads report raw open probability $p_{t,k} = P(\text{OPEN})$ separately from predicted-class confidence $c_{t,k} = s_{t,k}p_{t,k} + (1-s_{t,k})(1-p_{t,k})$ under a unified \texttt{>=} policy.
+\end{itemize}
+
+\subsection{Dual-Threshold Temporal Hysteresis State Machine}
+Single-threshold per-frame classification ($\hat{y}_{t,k} = \mathbb{I}[p_{t,k} \ge \tau_k^*]$) amplifies Gaussian or quantization perturbations whenever true probability lies near $\tau_k^*$. Let $s_{t,k} \in \{0,1\}$ denote the debounced state of component $k$ at frame $t$. Given per-label open threshold $\tau_{\text{open},k}$ and close threshold $\tau_{\text{close},k}$ with deadband width $\Delta_k = \tau_{\text{open},k} - \tau_{\text{close},k} > 0$ (deployed defaults: $\tau_{\text{open}}=0.58$, $\tau_{\text{close}}=0.42$, $\Delta=0.16$; for \texttt{RR}: $0.56/0.40$), our \textbf{Visibility-Aware Hysteresis Rule} updates state as:
+\begin{equation}
+s_{t,k} =
+\begin{cases}
+1, & \text{if } s_{t-1,k} = 0 \;\land\; p_{t,k} \ge \tau_{\text{open},k} \;\land\; \hat{v}_{t,k} \ge v_{\min}, \\
+0, & \text{if } s_{t-1,k} = 1 \;\land\; p_{t,k} \le \tau_{\text{close},k} \;\land\; \hat{v}_{t,k} \ge v_{\min}, \\
+s_{t-1,k}, & \text{otherwise (deadband or severe occlusion hold)}.
+\end{cases}
+\label{eq:hysteresis}
+\end{equation}
+Assume noisy frame probabilities follow $p_{t,k} = \mu_k + \eta_t$ with $\eta_t \sim \mathcal{N}(0, \sigma_p^2)$ around a boundary mean $\mu_k = \frac{1}{2}(\tau_{\text{open},k} + \tau_{\text{close},k})$. Whereas a single threshold flips with probability $P_{\text{flip}}^{\text{raw}} = 0.50$ per frame, the hysteresis deadband suppresses spurious state flips exponentially with $\Delta_k / (2\sigma_p)$:
+\begin{equation}
+P_{\text{flip}}^{\text{hyst}} \le 1 - \Phi\!\left(\frac{\Delta_k}{2\sigma_p}\right),
+\label{eq:flip_bound}
+\end{equation}
+where $\Phi(\cdot)$ is the standard normal CDF. For example, at $\Delta_k = 0.16$ and $\sigma_p = 0.04$, spurious flip probability drops from $50\%$ to $2.28\%$ ($22\times$ reduction). Conversely, for a true physical door opening whose probability ramps linearly at slope $m > 0$ per frame, the added transition detection lag is bounded by:
+\begin{equation}
+\Delta t_{\text{lag}} \le \left\lceil \frac{\Delta_k}{2 m} \right\rceil \cdot T_{\text{E2E}},
+\label{eq:lag_bound}
+\end{equation}
+which remains below $35\text{ ms}$ ($<3$ frames at $92.5\text{ FPS}$) for typical door opening speeds. We evaluate temporal stability using \emph{State-Flip Rate} (SFR, spurious transitions per minute) and \emph{Temporal Exact Match} ($\mathrm{TEM}$):
+\begin{equation}
+\mathrm{SFR} = \frac{60}{T_{\text{sec}}} \sum_{t=2}^{T} \sum_{k=1}^{5} \mathbb{I}[s_{t,k} \neq s_{t-1,k} \land y_{t,k} = y_{t-1,k}], \qquad
+\mathrm{TEM} = \frac{1}{T} \sum_{t=1}^{T} \mathbb{I}[\mathbf{s}_t = \mathbf{y}_t].
+\label{eq:temporal_metrics}
+\end{equation}
+
+\subsection{Verified ROI Geometry and Adaptive Cross-Vehicle Protocol (T3)}
+As demonstrated in our pixel-retention audit across $768$ canonical renders (Fig.~\ref{fig:p3_roi}), static tight crops truncate $11.0\%$--$24.6\%$ of vehicle pixels under elevated views, whereas our verified \texttt{full\_vehicle} crop $(0.24, 0.08, 0.76, 0.92)$ retains $100.0\%$ foreground pixels ($2.29\times$ density gain). To generalize across heterogeneous vehicle silhouettes in \textbf{Protocol T3} (sedan, hatchback, MPV, and real-world cameras), we replace static frame coordinates with a lightweight vehicle bounding-box detector $\mathbf{b}_{\text{veh}} = (x_1, y_1, x_2, y_2)$ padded by aspect-preserving margin $\rho=0.12$:
+\begin{equation}
+\Omega_{\text{adapt}} = \mathrm{Clip}_{[0,1]^2}\!\big([x_1 - \rho w,\; y_1 - \rho h,\; x_2 + \rho w,\; y_2 + \rho h]\big),
+\label{eq:adapt_roi}
+\end{equation}
+coupled with multi-mesh domain randomization over paint albedo, specular lighting, background textures, and camera focal lengths \cite{tobin2017domain}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig2_dataset_roi_visual.png}
+\caption{Verified ROI geometry across \texttt{mid}, \texttt{high}, and \texttt{top} elevations confirming $100.0\%$ foreground retention for \texttt{full\_vehicle} ROI (green) vs.\ severe truncation in legacy static crops (red), motivating aspect-preserving adaptive cropping (Eq.~\ref{eq:adapt_roi}) for Protocol T3.}
+\label{fig:p3_roi}
+\end{figure*}
+
+\section{Experimental Validation and Benchmarks}\label{sec:results}
+All static, OOD corruption (\textbf{T6}), and hardware throughput benchmarks in Tables~\ref{tab:p3_hw}--\ref{tab:p3_t3} reflect verified measurements on an NVIDIA RTX 3050 Laptop GPU ($4\text{ GB}$ VRAM) and host CPU, validated by our 8-test automated scientific and backend security suite (\texttt{tests/test\_p0\_p1\_controls.py}, 8/8 PASS). Unexecuted live $360^\circ$ stream recordings and multi-mesh/real-world \textbf{T3} evaluations are marked explicitly as pending.
+
+\begin{table}[htbp]
+\caption{Verified End-to-End Hardware Throughput and Concurrency Profile of SyncTwin-Vision (RTX 3050 Laptop GPU \& Host CPU).}
+\label{tab:p3_hw}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Pipeline Mode} & \textbf{Prec.} & \textbf{Params} & \textbf{VRAM} & \textbf{Latency (ms)} & \textbf{FPS} \\
+\midrule
+Host CPU Inference (v1) & FP32 & 7.50\,M & --- & $23.38 \pm 3.21$ & 42.8 \\
+GPU Inference Only (v1) & FP32 & 7.50\,M & 47.9\,MB & $\mathbf{4.31 \pm 1.12}$ & \textbf{231.9} \\
+GPU Inference Only (v2) & FP32 & 7.64\,M & 47.9\,MB & $4.54 \pm 1.18$ & 220.3 \\
+Full E2E Pipeline (1 Stream) & FP16 & 7.50\,M & 47.9\,MB & \textbf{10.81} & \textbf{92.5} \\
+Multi-Client (4/8 Streams) & FP16 & 7.64\,M & \texttt{[PEND]} & \texttt{[PENDING\_STREAM]} & \texttt{[PEND]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig6_robustness_ood_aug.png}
+\caption{Verified Protocol T6 OOD visual corruption stress test ($\le 0.19\%$ macro F1 drop across heavy noise, dimming, glare, and $3\times 3$ box blur) and offline augmentation scaling study ($\text{aug} \in \{0, 3, 7\}$), demonstrating stream-level resilience against camera sensor noise and lighting shifts.}
+\label{fig:p3_ood}
+\end{figure*}
+
+\begin{table}[htbp]
+\caption{Temporal Stream Stability Benchmark Protocol (Eqs.~\ref{eq:hysteresis}--\ref{eq:temporal_metrics}) on Continuous $360^\circ$ Orbital Video Streams.}
+\label{tab:p3_stream}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Temporal Strategy} & \textbf{$\Delta$} & \textbf{SFR (/min) $\downarrow$} & \textbf{Lag (ms) $\downarrow$} & \textbf{TEM $\uparrow$} \\
+\midrule
+Raw Per-Frame ($\tau^*$) & 0.00 & \texttt{[PENDING\_STREAM]} & 10.81 (Base) & \texttt{[PENDING\_STREAM]} \\
+Exponential Moving Avg. & --- & \texttt{[PENDING\_STREAM]} & \texttt{[PENDING\_STREAM]} & \texttt{[PENDING\_STREAM]} \\
+Dual-Threshold Hysteresis & 0.16 & \texttt{[PENDING\_STREAM]} & $\le 35\text{ ms}$ (Est.) & \texttt{[PENDING\_STREAM]} \\
+Hysteresis + Vis.\ Hold & 0.16 & \texttt{[PENDING\_STREAM]} & \texttt{[PENDING\_STREAM]} & \texttt{[PENDING\_STREAM]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Generalization Ladder from Verified Source Vehicle (T0, T1, T2, T6) to Unseen Cross-Vehicle and Real-World Domains (\textbf{Protocol T3}).}
+\label{tab:p3_t3}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Protocol} & \textbf{Evaluation Domain} & \textbf{v2 Acc} & \textbf{Macro F1} & \textbf{Exact} \\
+\midrule
+T0 (Verified) & In-Grid Test ($N=96$, E6/E9) & 98.12 / 97.29\% & 0.981 / 0.973 & 90.6 / 88.5\% \\
+T6 (Verified) & OOD Noise/Glare/Blur (E9) & $\ge 97.1\%$ & $\ge 0.9711$ & --- \\
+T1 (Verified) & Unseen Az.\ $90^\circ/270^\circ$ ($N=192$) & --- & 0.4682 & --- \\
+T2 (Verified) & Unseen Top Elev.\ ($N=256$) & --- & 0.5068 & --- \\
+\midrule
+T3-Sim (Zero-Shot) & Unseen Sedan + Hatchback & \texttt{[PENDING\_T3]} & \texttt{[PENDING\_T3]} & \texttt{[PENDING\_T3]} \\
+T3-Sim (Dom.\ Rand.) & Adaptive ROI + Dom.\ Rand. & \texttt{[PENDING\_T3]} & \texttt{[PENDING\_T3]} & \texttt{[PENDING\_T3]} \\
+T3-Real (Photos) & Real-World Vehicles & \texttt{[PENDING\_T3]} & \texttt{[PENDING\_T3]} & \texttt{[PENDING\_T3]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}\label{sec:conclusion}
+We presented \textbf{SyncTwin-Vision}, a hardened end-to-end real-time visual-to-Digital-Twin synchronization system achieving $10.81\text{ ms}$ end-to-end pipeline latency ($92.5\text{ FPS}$) on a laptop GPU with verified session isolation, OOD corruption resilience ($\le 0.19\%$ macro F1 drop under Protocol T6), and formal Dual-Threshold Temporal Hysteresis guarantees. Executing the specified continuous $360^\circ$ stream stability tests and multi-mesh/real-world \textbf{Protocol T3} benchmarks constitutes the immediate experimental completion milestone for journal submission.
+
+\section*{Declarations}
+\begin{itemize}
+    \item \textbf{Funding:} No external funding was received for conducting this study.
+    \item \textbf{Conflict of interest:} The author declares no competing financial or non-financial interests.
+    \item \textbf{Data and code availability:} The complete SyncTwin-Vision codebase, hardened FastAPI backend, Chrome MV3 extension, and verification tests are publicly available at \url{https://github.com/afidzulinn/car-detection}.
+\end{itemize}
+
+\bibliography{references}
+
+\end{document}
