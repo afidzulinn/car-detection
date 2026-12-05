@@ -1,0 +1,144 @@
+\begin{thebibliography}{18}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Adebayo et~al.(2018)Adebayo, Gilmer, Muelly, Goodfellow, Hardt, and
+  Kim]{adebayo2018sanity}
+Julius Adebayo, Justin Gilmer, Michael Muelly, Ian Goodfellow, Moritz Hardt,
+  and Been Kim.
+\newblock Sanity checks for saliency maps.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~31, 2018.
+
+\bibitem[Geifman and El-Yaniv(2017)]{geifman2017selective}
+Yonatan Geifman and Ran El-Yaniv.
+\newblock Selective classification for deep neural networks.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~30, 2017.
+
+\bibitem[Guo et~al.(2017)Guo, Pleiss, Sun, and Weinberger]{guo2017calibration}
+Chuan Guo, Geoff Pleiss, Yu~Sun, and Kilian~Q. Weinberger.
+\newblock On calibration of modern neural networks.
+\newblock In \emph{Proceedings of the International Conference on Machine
+  Learning (ICML)}, pages 1321--1330, 2017.
+
+\bibitem[He et~al.(2016)He, Zhang, Ren, and Sun]{he2016resnet}
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+\newblock Deep residual learning for image recognition.
+\newblock In \emph{Proceedings of the IEEE Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pages 770--778, 2016.
+
+\bibitem[Howard et~al.(2019)Howard, Sandler, Chu, Chen, Chen, Tan, Wang, Zhu,
+  Pang, Vasudevan, Le, and Adam]{howard2019mobilenetv3}
+Andrew Howard, Mark Sandler, Grace Chu, Liang-Chieh Chen, Bo~Chen, Mingxing
+  Tan, Weijun Wang, Yukun Zhu, Ruoming Pang, Vijay Vasudevan, Quoc~V. Le, and
+  Hartwig Adam.
+\newblock Searching for {MobileNetV3}.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, pages 1314--1324, 2019.
+
+\bibitem[Hu et~al.(2018)Hu, Shen, and Sun]{hu2018se}
+Jie Hu, Li~Shen, and Gang Sun.
+\newblock Squeeze-and-excitation networks.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition (CVPR)}, pages 7132--7141, 2018.
+
+\bibitem[Kim et~al.(2022)Kim, Shim, Peven, Qiu, Yuille, and
+  Hager]{kim2022synthetic}
+Tae~Soo Kim, Bohoon Shim, Michael Peven, Weichao Qiu, Alan~L. Yuille, and
+  Gregory~D. Hager.
+\newblock Learning from synthetic vehicles.
+\newblock In \emph{Proceedings of the IEEE/CVF Winter Conference on
+  Applications of Computer Vision (WACV) Workshops}, 2022.
+
+\bibitem[Liu et~al.(2023)Liu, Mahdavi-Amiri, and Savva]{liu2023paris}
+Jiayi Liu, Ali Mahdavi-Amiri, and Manolis Savva.
+\newblock {PARIS}: Part-level reconstruction and motion analysis for
+  articulated objects.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, 2023.
+
+\bibitem[Liu et~al.(2022)Liu, Kortylewski, Zhang, Li, Guo, Liu, Yuan, Mu, Qiu,
+  and Yuille]{liu2022partseg}
+Qing Liu, Adam Kortylewski, Zhishuai Zhang, Zizhang Li, Mengqi Guo, Qihao Liu,
+  Xiaoding Yuan, Jiteng Mu, Weichao Qiu, and Alan~L. Yuille.
+\newblock Learning part segmentation through unsupervised domain adaptation
+  from synthetic vehicles.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition (CVPR)}, pages 19140--19151, 2022.
+
+\bibitem[Liu et~al.(2018)Liu, Lehman, Molino, Petroski~Such, Frank, Sergeev,
+  and Yosinski]{liu2018coordconv}
+Rosanne Liu, Joel Lehman, Piero Molino, Felipe Petroski~Such, Eric Frank, Alex
+  Sergeev, and Jason Yosinski.
+\newblock An intriguing failing of convolutional neural networks and the
+  {CoordConv} solution.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~31, pages 9605--9616, 2018.
+
+\bibitem[Miao et~al.(2021)Miao, Lu, Liu, Zhang, Manocha, and
+  Zhou]{miao2021parsing}
+Hui Miao, Feixiang Lu, Zongdai Liu, Liangjun Zhang, Dinesh Manocha, and Bin
+  Zhou.
+\newblock Robust {2D/3D} vehicle parsing in arbitrary camera views for {CVIS}.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, 2021.
+
+\bibitem[M{\"u}ller et~al.(2019)M{\"u}ller, Kornblith, and
+  Hinton]{muller2019labelsmoothing}
+Rafael M{\"u}ller, Simon Kornblith, and Geoffrey~E. Hinton.
+\newblock When does label smoothing help?
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~32, pages 4694--4703, 2019.
+
+\bibitem[Perez et~al.(2018)Perez, Strub, de~Vries, Dumoulin, and
+  Courville]{perez2018film}
+Ethan Perez, Florian Strub, Harm de~Vries, Vincent Dumoulin, and Aaron
+  Courville.
+\newblock {FiLM}: Visual reasoning with a general conditioning layer.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~32, pages 3942--3951, 2018.
+
+\bibitem[Reddy et~al.(2018)Reddy, Vo, and Narasimhan]{reddy2018carfusion}
+N.~Dinesh Reddy, Minh Vo, and Srinivasa~G. Narasimhan.
+\newblock {CarFusion}: Combining point tracking and part detection for dynamic
+  {3D} reconstruction of vehicles.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition (CVPR)}, pages 1906--1915, 2018.
+
+\bibitem[Selvaraju et~al.(2017)Selvaraju, Cogswell, Das, Vedantam, Parikh, and
+  Batra]{selvaraju2017gradcam}
+Ramprasaath~R. Selvaraju, Michael Cogswell, Abhishek Das, Ramakrishna Vedantam,
+  Devi Parikh, and Dhruv Batra.
+\newblock {Grad-CAM}: Visual explanations from deep networks via gradient-based
+  localization.
+\newblock In \emph{Proceedings of the IEEE International Conference on Computer
+  Vision (ICCV)}, pages 618--626, 2017.
+
+\bibitem[Wang et~al.(2022)Wang, Gupta, Han, Wang, Ganlath, Ammar, and
+  Tiwari]{wang2022mobility}
+Ziran Wang, Rohit Gupta, Kyungtae Han, Haoxin Wang, Akila Ganlath, Nejib Ammar,
+  and Prashant Tiwari.
+\newblock Mobility digital twin: Concept, architecture, case study, and future
+  challenges.
+\newblock \emph{IEEE Internet of Things Journal}, 9\penalty0 (18):\penalty0
+  17452--17467, 2022.
+\newblock \doi{10.1109/JIOT.2022.3156028}.
+
+\bibitem[Woo et~al.(2018)Woo, Park, Lee, and Kweon]{woo2018cbam}
+Sanghyun Woo, Jongchan Park, Joon-Young Lee, and In~So Kweon.
+\newblock {CBAM}: Convolutional block attention module.
+\newblock In \emph{Proceedings of the European Conference on Computer Vision
+  (ECCV)}, pages 3--19, 2018.
+
+\bibitem[Yang et~al.(2015)Yang, Luo, Loy, and Tang]{yang2015compcars}
+Linjie Yang, Ping Luo, Chen~Change Loy, and Xiaoou Tang.
+\newblock A large-scale car dataset for fine-grained categorization and
+  verification.
+\newblock In \emph{Proceedings of the IEEE Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pages 3973--3981, 2015.
+
+\end{thebibliography}

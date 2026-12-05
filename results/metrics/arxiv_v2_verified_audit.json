@@ -1,0 +1,97 @@
+{
+  "checkpoint": "pascan_v2_best.pt",
+  "params": 7640364,
+  "gmacs": 0.875,
+  "hardware_device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "hardware_benchmark_v2": {
+    "cpu_fp32": {
+      "mean_ms": 21.21,
+      "std_ms": 0.63,
+      "fps": 47.2,
+      "peak_vram_mb": 0.0
+    },
+    "gpu_fp32": {
+      "mean_ms": 6.01,
+      "std_ms": 1.39,
+      "fps": 166.3,
+      "peak_vram_mb": 48.46
+    },
+    "gpu_fp16_amp": {
+      "mean_ms": 10.26,
+      "std_ms": 4.0,
+      "fps": 97.5,
+      "peak_vram_mb": 55.65
+    }
+  },
+  "t0_independent_test_by_azimuth": {
+    "n_test": 96,
+    "thresholds": {
+      "front_left_door": 0.5,
+      "front_right_door": 0.5,
+      "rear_left_door": 0.5,
+      "rear_right_door": 0.5,
+      "hood": 0.5
+    },
+    "overall_mean_acc": 0.97292,
+    "overall_exact_match": 0.88542,
+    "by_angle": {
+      "0": {
+        "count": 12,
+        "mean_acc": 0.9,
+        "exact_match": 0.66667
+      },
+      "45": {
+        "count": 12,
+        "mean_acc": 1.0,
+        "exact_match": 1.0
+      },
+      "90": {
+        "count": 12,
+        "mean_acc": 1.0,
+        "exact_match": 1.0
+      },
+      "135": {
+        "count": 12,
+        "mean_acc": 1.0,
+        "exact_match": 1.0
+      },
+      "180": {
+        "count": 12,
+        "mean_acc": 0.95,
+        "exact_match": 0.75
+      },
+      "225": {
+        "count": 12,
+        "mean_acc": 1.0,
+        "exact_match": 1.0
+      },
+      "270": {
+        "count": 12,
+        "mean_acc": 1.0,
+        "exact_match": 1.0
+      },
+      "315": {
+        "count": 12,
+        "mean_acc": 0.93333,
+        "exact_match": 0.66667
+      }
+    },
+    "by_elevation": {
+      "mid": {
+        "count": 32,
+        "mean_acc": 0.91875,
+        "exact_match": 0.65625
+      },
+      "high": {
+        "count": 32,
+        "mean_acc": 1.0,
+        "exact_match": 1.0
+      },
+      "top": {
+        "count": 32,
+        "mean_acc": 1.0,
+        "exact_match": 1.0
+      }
+    }
+  }
+}

@@ -321,14 +321,14 @@ def build_fig5_polar_and_pareto_svg(deep_data: dict, p2_data: dict) -> str:
   <rect x="0" y="0" width="980" height="296" fill="#ffffff"/>
 
   <!-- Panel A -->
-  <text x="225" y="18" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">(a) 360° Orbital Azimuth Breakdown (Mean Acc vs. Exact Match)</text>
+  <text x="225" y="18" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">(a) 360° Orbital Azimuth Breakdown on T0 Test (N=96, PA-SCAN v2)</text>
   {circles}
   {spokes}
   <polygon points="{' '.join(acc_pts)}" fill="#10b981" fill-opacity="0.18" stroke="#059669" stroke-width="2"/>
   <polygon points="{' '.join(ex_pts)}" fill="#f59e0b" fill-opacity="0.16" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4,2"/>
   {dots_a}
-  <rect x="65" y="28" width="12" height="9" fill="#059669"/><text x="81" y="36" font-size="8.2" fill="#065f46" font-weight="600">Mean Accuracy (94.4%–100%)</text>
-  <rect x="235" y="28" width="12" height="9" fill="#d97706"/><text x="251" y="36" font-size="8.2" fill="#92400e" font-weight="600">Exact Match (71.9%–100%)</text>
+  <rect x="65" y="28" width="12" height="9" fill="#059669"/><text x="81" y="36" font-size="8.2" fill="#065f46" font-weight="600">Mean Accuracy (90.0%–100%)</text>
+  <rect x="235" y="28" width="12" height="9" fill="#d97706"/><text x="251" y="36" font-size="8.2" fill="#92400e" font-weight="600">Exact Match (66.7%–100%)</text>
 
   <!-- Panel B -->
   <text x="732" y="18" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">(b) Pareto Efficiency Frontier: Parameters (M) vs. Test Exact Match (%)</text>
@@ -464,7 +464,8 @@ def build_fig8_gradcam_4angles() -> Path:
 
 
 def main():
-    deep_data = json.loads((ROOT_DIR / "docs" / "tables" / "paper1_deep_evaluation.json").read_text(encoding="utf-8"))
+    v2_audit = json.loads((METRICS_DIR / "arxiv_v2_verified_audit.json").read_text(encoding="utf-8"))
+    deep_data = v2_audit["t0_independent_test_by_azimuth"]
     p2_data = json.loads((METRICS_DIR / "p2_p3_full_benchmark.json").read_text(encoding="utf-8"))
 
     build_fig2_dataset_roi_visual()
