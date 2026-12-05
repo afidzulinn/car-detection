@@ -1,6 +1,6 @@
 # Paper 1: Multi-Scale PA-SCAN — Pose-Aware Spatial-Channel Attention Network for Real-Time 3D Vehicle Multi-Component State Detection from Scratch
 
-**Penulis / Corresponding Author:** Afidzulinn (`afidzulin89@gmail.com`)  
+**Penulis / Corresponding Author:** Afidzulinn (`afidz.ulinnuha@omniateknologi.com`)  
 **Judul Bahasa Indonesia:**  
 *Multi-Scale PA-SCAN: Jaringan Atensi Spasial-Kanal Sadar-Pose Ringan dari Nol (From Scratch) untuk Deteksi Status Multi-Komponen Kendaraan 3D Secara Real-Time*
 

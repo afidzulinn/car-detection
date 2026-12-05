@@ -352,8 +352,8 @@ def write_latex_files():
         r"\begin{frontmatter}" + "\n"
         r"\title{PA-SCAN: Visibility-Aware and Component-Specific Pose-Conditioned Learning for Robust Vehicle State Recognition}" + "\n"
         r"\author[inst1]{Afidzulinn\corref{cor1}}" + "\n"
-        r"\ead{afidzulin89@gmail.com}" + "\n"
-        r"\cortext[cor1]{Corresponding author. E-mail: afidzulin89@gmail.com. Code and reproducible manifests: \url{https://github.com/afidzulinn/car-detection}.}" + "\n"
+        r"\ead{afidz.ulinnuha@omniateknologi.com}" + "\n"
+        r"\cortext[cor1]{Corresponding author. E-mail: afidz.ulinnuha@omniateknologi.com. Code and reproducible manifests: \url{https://github.com/afidzulinn/car-detection}.}" + "\n"
         r"\affiliation[inst1]{organization={Independent Computer Vision Research}, country={Indonesia}}" + "\n"
         r"\begin{abstract}" + "\n" + abstract_text + "\n" + r"\end{abstract}" + "\n"
         r"\begin{highlights}" + "\n"
@@ -372,7 +372,7 @@ def write_latex_files():
         r"\usepackage{amsmath,amssymb,amsfonts,graphicx,booktabs,multirow,cite,hyperref}" + "\n"
         r"\begin{document}" + "\n"
         r"\title{PA-SCAN: Visibility-Aware and Component-Specific Pose-Conditioned Learning for Robust Vehicle State Recognition}" + "\n"
-        r"\author{Afidzulinn,~\IEEEmembership{Member,~IEEE}\thanks{Manuscript prepared for IEEE Transactions on Intelligent Transportation Systems / IEEE Access. Corresponding author e-mail: afidzulin89@gmail.com. Code: \url{https://github.com/afidzulinn/car-detection}.}}" + "\n"
+        r"\author{Afidzulinn,~\IEEEmembership{Member,~IEEE}\thanks{Manuscript prepared for IEEE Transactions on Intelligent Transportation Systems / IEEE Access. Corresponding author e-mail: afidz.ulinnuha@omniateknologi.com. Code: \url{https://github.com/afidzulinn/car-detection}.}}" + "\n"
         r"\maketitle" + "\n"
         r"\begin{abstract}" + "\n" + abstract_text + "\n" + r"\end{abstract}" + "\n"
         r"\begin{IEEEkeywords}Vehicle Component State Recognition, Component-Specific Spatial Attention, Pose-Conditioned FiLM, Visibility-Aware Learning, Counterfactual Mask Supervision, Multi-Label Classification.\end{IEEEkeywords}" + "\n"
@@ -404,7 +404,7 @@ def build_html_document(style: str) -> str:
         <div class="title-block">
           <h1 class="paper-title">PA-SCAN: Visibility-Aware and Component-Specific Pose-Conditioned Learning for Robust Vehicle State Recognition</h1>
           <p class="author-line"><b>Afidzulinn</b><sup>a,*</sup></p>
-          <p class="affil-line"><sup>a</sup>Independent Computer Vision Research, Indonesia &middot; <sup>*</sup>Corresponding author (E-mail: <code>afidzulin89@gmail.com</code>)</p>
+          <p class="affil-line"><sup>a</sup>Independent Computer Vision Research, Indonesia &middot; <sup>*</sup>Corresponding author (E-mail: <code>afidz.ulinnuha@omniateknologi.com</code>)</p>
         </div>
         <div class="front-grid">
           <div class="info-box">
@@ -427,7 +427,7 @@ def build_html_document(style: str) -> str:
         else """<div style="text-align:center; margin-bottom:12pt;">
           <h1 style="font-size:18pt; font-weight:700; line-height:1.18; margin:0 0 6pt 0;">PA-SCAN: Visibility-Aware and Component-Specific Pose-Conditioned Learning for Robust Vehicle State Recognition</h1>
           <p style="font-size:10pt; margin:0 0 3pt 0; text-indent:0; text-align:center;">Afidzulinn, <em>Member, IEEE</em></p>
-          <p style="font-size:7.8pt; font-style:italic; color:#333; margin:0 0 10pt 0; text-indent:0; text-align:center;">Corresponding author: afidzulin89@gmail.com &middot; Manuscript prepared for IEEE T-ITS / IEEE Access &middot; github.com/afidzulinn/car-detection</p>
+          <p style="font-size:7.8pt; font-style:italic; color:#333; margin:0 0 10pt 0; text-indent:0; text-align:center;">Corresponding author: afidz.ulinnuha@omniateknologi.com &middot; Manuscript prepared for IEEE T-ITS / IEEE Access &middot; github.com/afidzulinn/car-detection</p>
         </div>"""
     )
 
