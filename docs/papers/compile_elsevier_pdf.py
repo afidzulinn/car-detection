@@ -19,7 +19,24 @@ SVG_DIMS = {
     "fig2_roi_and_ablation": (980, 295),
     "fig3_visibility_selective": (980, 285),
     "fig4_explainability_faithfulness": (980, 272),
+    "fig5_polar_and_pareto": (980, 296),
+    "fig6_robustness_ood_aug": (980, 278),
 }
+
+
+def compile_html_to_pdf(html_path: Path, pdf_path: Path, profile_dir: Path, label: str):
+    cmd_pdf = [
+        str(CHROME),
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        "--no-pdf-header-footer",
+        f"--user-data-dir={profile_dir}",
+        f"--print-to-pdf={pdf_path}",
+        html_path.as_uri(),
+    ]
+    subprocess.run(cmd_pdf, check=True, capture_output=True, text=True, timeout=45)
+    print(f"Compiled {label} PDF: {pdf_path} ({pdf_path.stat().st_size:,} bytes)")
 
 
 def main():
@@ -43,21 +60,19 @@ def main():
             subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=30)
             print(f"Rasterized PNG: {png_path} ({png_path.stat().st_size:,} bytes)")
 
-        # 2. Compile Elsevier two-column PDF
-        html_path = PAPERS_DIR / "paper_pascan_elsevier_print.html"
-        pdf_path = PAPERS_DIR / "paper_pascan_elsevier.pdf"
-        cmd_pdf = [
-            str(CHROME),
-            "--headless=new",
-            "--disable-gpu",
-            "--no-sandbox",
-            "--no-pdf-header-footer",
-            f"--user-data-dir={tmp_dir / 'pdf'}",
-            f"--print-to-pdf={pdf_path}",
-            html_path.as_uri(),
-        ]
-        subprocess.run(cmd_pdf, check=True, capture_output=True, text=True, timeout=30)
-        print(f"Compiled Elsevier PDF: {pdf_path} ({pdf_path.stat().st_size:,} bytes)")
+        # 2. Compile BOTH Elsevier (5p) and IEEE (two-column) PDFs
+        compile_html_to_pdf(
+            PAPERS_DIR / "paper_pascan_elsevier_print.html",
+            PAPERS_DIR / "paper_pascan_elsevier.pdf",
+            tmp_dir / "pdf_elsevier",
+            "Elsevier IVC",
+        )
+        compile_html_to_pdf(
+            PAPERS_DIR / "paper1_pascan_ieee_print.html",
+            PAPERS_DIR / "paper1_pascan_ieee.pdf",
+            tmp_dir / "pdf_ieee",
+            "IEEEtran",
+        )
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 

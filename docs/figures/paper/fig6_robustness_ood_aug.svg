@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 278" width="980" height="278" font-family="'Segoe UI', Arial, sans-serif">
+  <rect x="0" y="0" width="980" height="278" fill="#ffffff"/>
+
+  <!-- Panel A -->
+  <text x="282" y="18" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">(a) Protocol T6 OOD Corruption Stress Test (Macro-F1 %, Drop ≤ 0.19%)</text>
+  <line x1="52" y1="232.0" x2="515" y2="232.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="46" y="235.0" text-anchor="end" font-size="8" fill="#475569">50%</text>
+<line x1="52" y1="181.0" x2="515" y2="181.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="46" y="184.0" text-anchor="end" font-size="8" fill="#475569">65%</text>
+<line x1="52" y1="130.0" x2="515" y2="130.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="46" y="133.0" text-anchor="end" font-size="8" fill="#475569">80%</text>
+<line x1="52" y1="96.0" x2="515" y2="96.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="46" y="99.0" text-anchor="end" font-size="8" fill="#475569">90%</text>
+<line x1="52" y1="62.0" x2="515" y2="62.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="46" y="65.0" text-anchor="end" font-size="8" fill="#475569">100%</text>
+  <line x1="52" y1="62" x2="52" y2="232" stroke="#334155" stroke-width="1.2"/>
+  <line x1="52" y1="232" x2="515" y2="232" stroke="#334155" stroke-width="1.2"/>
+  
+        <rect x="66" y="71.1" width="24" height="160.9" fill="#059669" stroke="#065f46" stroke-width="0.8"/>
+        <rect x="93" y="70.6" width="24" height="161.4" fill="#64748b" stroke="#334155" stroke-width="0.8"/>
+        <text x="78" y="67.1" text-anchor="middle" font-size="7.3" font-weight="700" fill="#065f46">97.3</text>
+        <text x="105" y="66.6" text-anchor="middle" font-size="7.3" fill="#334155">97.5</text>
+        <text x="91" y="246" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Clean</text>
+        <text x="91" y="257" text-anchor="middle" font-size="7.3" fill="#475569"></text>
+        
+        <rect x="140" y="71.1" width="24" height="160.9" fill="#059669" stroke="#065f46" stroke-width="0.8"/>
+        <rect x="167" y="71.3" width="24" height="160.7" fill="#64748b" stroke="#334155" stroke-width="0.8"/>
+        <text x="152" y="67.1" text-anchor="middle" font-size="7.3" font-weight="700" fill="#065f46">97.3</text>
+        <text x="179" y="67.3" text-anchor="middle" font-size="7.3" fill="#334155">97.3</text>
+        <text x="165" y="246" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Noise</text>
+        <text x="165" y="257" text-anchor="middle" font-size="7.3" fill="#475569">0.05</text>
+        
+        <rect x="214" y="71.8" width="24" height="160.2" fill="#059669" stroke="#065f46" stroke-width="0.8"/>
+        <rect x="241" y="69.9" width="24" height="162.1" fill="#64748b" stroke="#334155" stroke-width="0.8"/>
+        <text x="226" y="67.8" text-anchor="middle" font-size="7.3" font-weight="700" fill="#065f46">97.1</text>
+        <text x="253" y="65.9" text-anchor="middle" font-size="7.3" fill="#334155">97.7</text>
+        <text x="239" y="246" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Noise</text>
+        <text x="239" y="257" text-anchor="middle" font-size="7.3" fill="#475569">0.10</text>
+        
+        <rect x="288" y="71.1" width="24" height="160.9" fill="#059669" stroke="#065f46" stroke-width="0.8"/>
+        <rect x="315" y="71.2" width="24" height="160.8" fill="#64748b" stroke="#334155" stroke-width="0.8"/>
+        <text x="300" y="67.1" text-anchor="middle" font-size="7.3" font-weight="700" fill="#065f46">97.3</text>
+        <text x="327" y="67.2" text-anchor="middle" font-size="7.3" fill="#334155">97.3</text>
+        <text x="313" y="246" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Dim</text>
+        <text x="313" y="257" text-anchor="middle" font-size="7.3" fill="#475569">0.75x</text>
+        
+        <rect x="362" y="71.1" width="24" height="160.9" fill="#059669" stroke="#065f46" stroke-width="0.8"/>
+        <rect x="389" y="69.9" width="24" height="162.1" fill="#64748b" stroke="#334155" stroke-width="0.8"/>
+        <text x="374" y="67.1" text-anchor="middle" font-size="7.3" font-weight="700" fill="#065f46">97.3</text>
+        <text x="401" y="65.9" text-anchor="middle" font-size="7.3" fill="#334155">97.7</text>
+        <text x="387" y="246" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Glare</text>
+        <text x="387" y="257" text-anchor="middle" font-size="7.3" fill="#475569">1.25x</text>
+        
+        <rect x="436" y="71.8" width="24" height="160.2" fill="#059669" stroke="#065f46" stroke-width="0.8"/>
+        <rect x="463" y="71.2" width="24" height="160.8" fill="#64748b" stroke="#334155" stroke-width="0.8"/>
+        <text x="448" y="67.8" text-anchor="middle" font-size="7.3" font-weight="700" fill="#065f46">97.1</text>
+        <text x="475" y="67.2" text-anchor="middle" font-size="7.3" fill="#334155">97.3</text>
+        <text x="461" y="246" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">Blur</text>
+        <text x="461" y="257" text-anchor="middle" font-size="7.3" fill="#475569">3x3</text>
+        
+  <rect x="115" y="30" width="12" height="9" fill="#059669"/><text x="131" y="38" font-size="8.2" fill="#065f46" font-weight="600">PA-SCAN v2 Full (7.64M)</text>
+  <rect x="285" y="30" width="12" height="9" fill="#64748b"/><text x="301" y="38" font-size="8.2" fill="#334155">ResNet-18 Baseline (11.18M)</text>
+
+  <!-- Panel B -->
+  <text x="765" y="18" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">(b) P1-03 Offline Augmentation Volume Study (T0 Test)</text>
+  <line x1="575" y1="232.0" x2="955" y2="232.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="569" y="235.0" text-anchor="end" font-size="8" fill="#475569">60%</text>
+<line x1="575" y1="189.5" x2="955" y2="189.5" stroke="#e2e8f0" stroke-width="0.8"/><text x="569" y="192.5" text-anchor="end" font-size="8" fill="#475569">70%</text>
+<line x1="575" y1="147.0" x2="955" y2="147.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="569" y="150.0" text-anchor="end" font-size="8" fill="#475569">80%</text>
+<line x1="575" y1="104.5" x2="955" y2="104.5" stroke="#e2e8f0" stroke-width="0.8"/><text x="569" y="107.5" text-anchor="end" font-size="8" fill="#475569">90%</text>
+<line x1="575" y1="62.0" x2="955" y2="62.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="569" y="65.0" text-anchor="end" font-size="8" fill="#475569">100%</text>
+  <line x1="575" y1="62" x2="575" y2="232" stroke="#334155" stroke-width="1.2"/>
+  <line x1="575" y1="232" x2="955" y2="232" stroke="#334155" stroke-width="1.2"/>
+  
+        <rect x="602" y="92.1" width="24" height="139.9" fill="#3b82f6"/>
+        <rect x="629" y="181.5" width="24" height="50.5" fill="#059669"/>
+        <rect x="656" y="121.7" width="24" height="110.3" fill="#f59e0b"/>
+        <text x="614" y="88.1" text-anchor="middle" font-size="7.4" font-weight="700" fill="#1d4ed8">92.9</text>
+        <text x="641" y="177.5" text-anchor="middle" font-size="7.4" font-weight="700" fill="#065f46">71.9</text>
+        <text x="668" y="117.7" text-anchor="middle" font-size="7.4" font-weight="700" fill="#92400e">85.9</text>
+        <text x="641" y="246" text-anchor="middle" font-size="8.2" font-weight="700" fill="#1e293b">aug = 0</text>
+        <text x="641" y="257" text-anchor="middle" font-size="7.3" fill="#475569">(576 train imgs)</text>
+        
+        <rect x="718" y="71.7" width="24" height="160.3" fill="#3b82f6"/>
+        <rect x="745" y="106.3" width="24" height="125.7" fill="#059669"/>
+        <rect x="772" y="91.3" width="24" height="140.7" fill="#f59e0b"/>
+        <text x="730" y="67.7" text-anchor="middle" font-size="7.4" font-weight="700" fill="#1d4ed8">97.7</text>
+        <text x="757" y="102.3" text-anchor="middle" font-size="7.4" font-weight="700" fill="#065f46">89.6</text>
+        <text x="784" y="87.3" text-anchor="middle" font-size="7.4" font-weight="700" fill="#92400e">93.1</text>
+        <text x="757" y="246" text-anchor="middle" font-size="8.2" font-weight="700" fill="#1e293b">aug = 3</text>
+        <text x="757" y="257" text-anchor="middle" font-size="7.3" fill="#475569">(2,304 train imgs)</text>
+        
+        <rect x="834" y="73.5" width="24" height="158.5" fill="#3b82f6"/>
+        <rect x="861" y="119.6" width="24" height="112.4" fill="#059669"/>
+        <rect x="888" y="87.5" width="24" height="144.5" fill="#f59e0b"/>
+        <text x="846" y="69.5" text-anchor="middle" font-size="7.4" font-weight="700" fill="#1d4ed8">97.3</text>
+        <text x="873" y="115.6" text-anchor="middle" font-size="7.4" font-weight="700" fill="#065f46">86.5</text>
+        <text x="900" y="83.5" text-anchor="middle" font-size="7.4" font-weight="700" fill="#92400e">94.0</text>
+        <text x="873" y="246" text-anchor="middle" font-size="8.2" font-weight="700" fill="#1e293b">aug = 7</text>
+        <text x="873" y="257" text-anchor="middle" font-size="7.3" fill="#475569">(4,608 train imgs)</text>
+        
+  <rect x="595" y="30" width="10" height="9" fill="#3b82f6"/><text x="609" y="38" font-size="8" fill="#1d4ed8">Test Acc</text>
+  <rect x="678" y="30" width="10" height="9" fill="#059669"/><text x="692" y="38" font-size="8" fill="#065f46">Exact Match</text>
+  <rect x="780" y="30" width="10" height="9" fill="#f59e0b"/><text x="794" y="38" font-size="8" fill="#92400e">Worst-Elev F1</text>
+</svg>
