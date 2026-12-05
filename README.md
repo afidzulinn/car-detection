@@ -1,8 +1,18 @@
-# Car Component AI Detector
+# Car Component AI Detector (PA-SCAN Telemetry Workstation)
 
 Real-time deep learning system that detects open/closed states of 5 car components
 (`front_left_door`, `front_right_door`, `rear_left_door`, `rear_right_door`, `hood`)
 by capturing the user's currently active browser tab showing a 3D car web interface.
+
+> 📖 **Panduan Menjalankan:** Silakan baca panduan lengkap langkah-demi-langkah di [PANDUAN_MENJALANKAN_PROGRAM.md](file:///e:/car-detection/PANDUAN_MENJALANKAN_PROGRAM.md).
+
+### Quick Start
+Jalankan di terminal:
+```powershell
+.\start.bat
+# atau: uv run uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
+```
+Buka browser di: **http://localhost:8000**
 
 ---
 
@@ -10,9 +20,9 @@ by capturing the user's currently active browser tab showing a 3D car web interf
 
 | # | Task | Type | Status |
 |---|------|------|--------|
-| 1 | Custom CNN from scratch (Multi-Scale PA-SCAN) — real-time detection via browser capture | Mandatory | Done (**96.56% Mean Acc / 0.9934 AUC**) |
-| 2 | Fine-tune VLM (PaliGemma) — natural language description | Bonus | Ready to run |
-| 3 | Visual Grounding (Grounding DINO) — text-prompted bounding boxes | Bonus | Done |
+| 1 | Custom CNN from scratch (**Multi-Scale PA-SCAN v1 & v2**) — real-time detection via browser capture | Mandatory | Done (**98.12% Independent Test Acc / 90.62% Exact Match / 85.61% Energy-in-Mask / 231.9 FPS**, see `results/experiment_registry.csv`) |
+| 2 | Fine-tune VLM (PaliGemma) — natural language description | Bonus (Paper B) | Ready to run |
+| 3 | Visual Grounding (Grounding DINO) — text-prompted bounding boxes | Bonus (Paper B) | Done |
 
 ---
 

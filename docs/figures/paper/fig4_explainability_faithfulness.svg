@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 272" width="980" height="272" font-family="'Segoe UI', Arial, sans-serif">
+  <rect x="0" y="0" width="980" height="272" fill="#ffffff"/>
+
+  <!-- Panel A -->
+  <text x="250" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">(a) Quantitative Localization: Energy-in-Mask Across Layers (160 Test Eval.)</text>
+  <line x1="54" y1="225.0" x2="445" y2="225.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="48" y="228.0" text-anchor="end" font-size="8" fill="#475569">0%</text>
+<line x1="54" y1="183.8" x2="445" y2="183.8" stroke="#e2e8f0" stroke-width="0.8"/><text x="48" y="186.8" text-anchor="end" font-size="8" fill="#475569">25%</text>
+<line x1="54" y1="142.5" x2="445" y2="142.5" stroke="#e2e8f0" stroke-width="0.8"/><text x="48" y="145.5" text-anchor="end" font-size="8" fill="#475569">50%</text>
+<line x1="54" y1="101.2" x2="445" y2="101.2" stroke="#e2e8f0" stroke-width="0.8"/><text x="48" y="104.2" text-anchor="end" font-size="8" fill="#475569">75%</text>
+<line x1="54" y1="60.0" x2="445" y2="60.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="48" y="63.0" text-anchor="end" font-size="8" fill="#475569">100%</text>
+  <line x1="54" y1="58" x2="54" y2="225" stroke="#334155" stroke-width="1.2"/>
+  <line x1="54" y1="225" x2="445" y2="225" stroke="#334155" stroke-width="1.2"/>
+  
+        <rect x="78" y="188.5" width="46" height="36.5" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/>
+        <text x="101" y="183.5" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">22.12%</text>
+        <text x="101" y="240" text-anchor="middle" font-size="8.4" font-weight="600" fill="#1e293b">Stage-4</text>
+        <text x="101" y="252" text-anchor="middle" font-size="7.6" fill="#475569">(14x14)</text>
+        
+        <rect x="166" y="187.9" width="46" height="37.1" fill="#64748b" stroke="#0f172a" stroke-width="0.7"/>
+        <text x="189" y="182.9" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">22.49%</text>
+        <text x="189" y="240" text-anchor="middle" font-size="8.4" font-weight="600" fill="#1e293b">Stage-5</text>
+        <text x="189" y="252" text-anchor="middle" font-size="7.6" fill="#475569">(7x7)</text>
+        
+        <rect x="254" y="175.7" width="46" height="49.3" fill="#3b82f6" stroke="#0f172a" stroke-width="0.7"/>
+        <text x="277" y="170.7" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">29.87%</text>
+        <text x="277" y="240" text-anchor="middle" font-size="8.4" font-weight="600" fill="#1e293b">Fusion</text>
+        <text x="277" y="252" text-anchor="middle" font-size="7.6" fill="#475569">(14x14)</text>
+        
+        <rect x="342" y="83.7" width="46" height="141.3" fill="#059669" stroke="#0f172a" stroke-width="0.7"/>
+        <text x="365" y="78.7" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">85.61%</text>
+        <text x="365" y="240" text-anchor="middle" font-size="8.4" font-weight="600" fill="#1e293b">PA-SCAN v2</text>
+        <text x="365" y="252" text-anchor="middle" font-size="7.6" fill="#475569">PartAttn</text>
+        
+  <text x="365" y="45" text-anchor="middle" font-size="8.5" font-weight="700" fill="#065f46">3.81x vs Stage-5 Grad-CAM</text>
+
+  <!-- Panel B -->
+  <text x="742" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">(b) Causal Deletion Faithfulness: Mean P(OPEN) Drop on Mask Removal</text>
+  <line x1="540" y1="225.0" x2="945" y2="225.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="534" y="228.0" text-anchor="end" font-size="8" fill="#475569">0%</text>
+<line x1="540" y1="170.0" x2="945" y2="170.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="534" y="173.0" text-anchor="end" font-size="8" fill="#475569">10%</text>
+<line x1="540" y1="115.0" x2="945" y2="115.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="534" y="118.0" text-anchor="end" font-size="8" fill="#475569">20%</text>
+<line x1="540" y1="60.0" x2="945" y2="60.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="534" y="63.0" text-anchor="end" font-size="8" fill="#475569">30%</text>
+  <line x1="540" y1="58" x2="540" y2="225" stroke="#334155" stroke-width="1.2"/>
+  <line x1="540" y1="225" x2="945" y2="225" stroke="#334155" stroke-width="1.2"/>
+
+  <rect x="615" y="85.4" width="84" height="139.6" fill="#d97706" stroke="#78350f" stroke-width="1"/>
+  <text x="657" y="79.4" text-anchor="middle" font-size="9.5" font-weight="700" fill="#78350f">25.39%</text>
+  <text x="657" y="241" text-anchor="middle" font-size="8.6" font-weight="600" fill="#1e293b">Component Mask M_k</text>
+  <text x="657" y="253" text-anchor="middle" font-size="7.6" fill="#475569">Foreground Deleted</text>
+
+  <rect x="785" y="223.0" width="84" height="2.0" fill="#64748b" stroke="#1e293b" stroke-width="1"/>
+  <text x="827" y="217.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">0.03%</text>
+  <text x="827" y="241" text-anchor="middle" font-size="8.6" font-weight="600" fill="#1e293b">Equal-Area Patch</text>
+  <text x="827" y="253" text-anchor="middle" font-size="7.6" fill="#475569">Background Deleted</text>
+
+  <rect x="728" y="84" width="196" height="44" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+  <text x="826" y="102" text-anchor="middle" font-size="9.5" font-weight="700" fill="#065f46">Causal Ratio: 799.6x</text>
+  <text x="826" y="117" text-anchor="middle" font-size="8" fill="#047857">Confirms foreground-driven decisions</text>
+</svg>

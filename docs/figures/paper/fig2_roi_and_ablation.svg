@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 295" width="980" height="295" font-family="'Segoe UI', Arial, sans-serif">
+  <rect x="0" y="0" width="980" height="295" fill="#ffffff"/>
+
+  <!-- Panel A -->
+  <text x="240" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">(a) ROI Foreground Retention (768 Raw) &amp; Test Exact Match</text>
+  <line x1="52" y1="240.0" x2="430" y2="240.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="46" y="243.0" text-anchor="end" font-size="8" fill="#475569">0%</text>
+<line x1="52" y1="197.5" x2="430" y2="197.5" stroke="#e2e8f0" stroke-width="0.8"/><text x="46" y="200.5" text-anchor="end" font-size="8" fill="#475569">25%</text>
+<line x1="52" y1="155.0" x2="430" y2="155.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="46" y="158.0" text-anchor="end" font-size="8" fill="#475569">50%</text>
+<line x1="52" y1="112.5" x2="430" y2="112.5" stroke="#e2e8f0" stroke-width="0.8"/><text x="46" y="115.5" text-anchor="end" font-size="8" fill="#475569">75%</text>
+<line x1="52" y1="70.0" x2="430" y2="70.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="46" y="73.0" text-anchor="end" font-size="8" fill="#475569">100%</text>
+  <line x1="52" y1="66" x2="52" y2="240" stroke="#334155" stroke-width="1.2"/>
+  <line x1="52" y1="240" x2="430" y2="240" stroke="#334155" stroke-width="1.2"/>
+  
+        <rect x="72" y="70.0" width="26" height="170.0" fill="#f59e0b" stroke="#92400e" stroke-width="0.8"/>
+        <rect x="102" y="70.0" width="26" height="170.0" fill="#059669" stroke="#065f46" stroke-width="0.8"/>
+        <text x="85" y="66.0" text-anchor="middle" font-size="7.8" font-weight="700" fill="#92400e">100.0%</text>
+        <text x="115" y="66.0" text-anchor="middle" font-size="7.8" font-weight="700" fill="#065f46">100.0%</text>
+        <text x="100" y="256" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1e293b">Mid Ret.</text>
+        
+        <rect x="160" y="88.8" width="26" height="151.2" fill="#f59e0b" stroke="#92400e" stroke-width="0.8"/>
+        <rect x="190" y="70.0" width="26" height="170.0" fill="#059669" stroke="#065f46" stroke-width="0.8"/>
+        <text x="173" y="84.8" text-anchor="middle" font-size="7.8" font-weight="700" fill="#92400e">89.0%</text>
+        <text x="203" y="66.0" text-anchor="middle" font-size="7.8" font-weight="700" fill="#065f46">100.0%</text>
+        <text x="188" y="256" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1e293b">High Ret.</text>
+        
+        <rect x="248" y="111.9" width="26" height="128.1" fill="#f59e0b" stroke="#92400e" stroke-width="0.8"/>
+        <rect x="278" y="70.0" width="26" height="170.0" fill="#059669" stroke="#065f46" stroke-width="0.8"/>
+        <text x="261" y="107.9" text-anchor="middle" font-size="7.8" font-weight="700" fill="#92400e">75.4%</text>
+        <text x="291" y="66.0" text-anchor="middle" font-size="7.8" font-weight="700" fill="#065f46">100.0%</text>
+        <text x="276" y="256" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1e293b">Top Ret.</text>
+        
+        <rect x="336" y="119.6" width="26" height="120.4" fill="#f59e0b" stroke="#92400e" stroke-width="0.8"/>
+        <rect x="366" y="110.7" width="26" height="129.3" fill="#059669" stroke="#065f46" stroke-width="0.8"/>
+        <text x="349" y="115.6" text-anchor="middle" font-size="7.8" font-weight="700" fill="#92400e">70.8%</text>
+        <text x="379" y="106.7" text-anchor="middle" font-size="7.8" font-weight="700" fill="#065f46">76.0%</text>
+        <text x="364" y="256" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1e293b">Exact Match</text>
+        
+  <rect x="74" y="32" width="12" height="10" fill="#f59e0b" stroke="#92400e" stroke-width="0.8"/>
+  <text x="90" y="40" font-size="8.2" fill="#334155">Legacy Fixed ROI (.17,.19,.83,.62)</text>
+  <rect x="252" y="32" width="12" height="10" fill="#059669" stroke="#065f46" stroke-width="0.8"/>
+  <text x="268" y="40" font-size="8.2" fill="#334155">Full-Vehicle ROI (.24,.08,.76,.92)</text>
+
+  <!-- Panel B -->
+  <text x="732" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">(b) T0 Independent Test: Macro-F1 (Light) vs Exact Match (Solid)</text>
+  <line x1="500" y1="240.0" x2="965" y2="240.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="494" y="243.0" text-anchor="end" font-size="8" fill="#475569">0%</text>
+<line x1="500" y1="197.5" x2="965" y2="197.5" stroke="#e2e8f0" stroke-width="0.8"/><text x="494" y="200.5" text-anchor="end" font-size="8" fill="#475569">25%</text>
+<line x1="500" y1="155.0" x2="965" y2="155.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="494" y="158.0" text-anchor="end" font-size="8" fill="#475569">50%</text>
+<line x1="500" y1="112.5" x2="965" y2="112.5" stroke="#e2e8f0" stroke-width="0.8"/><text x="494" y="115.5" text-anchor="end" font-size="8" fill="#475569">75%</text>
+<line x1="500" y1="70.0" x2="965" y2="70.0" stroke="#e2e8f0" stroke-width="0.8"/><text x="494" y="73.0" text-anchor="end" font-size="8" fill="#475569">100%</text>
+  <line x1="500" y1="66" x2="500" y2="240" stroke="#334155" stroke-width="1.2"/>
+  <line x1="500" y1="240" x2="965" y2="240" stroke="#334155" stroke-width="1.2"/>
+  
+        <rect x="515" y="115.0" width="18" height="125.0" fill="#94a3b8" opacity="0.45" stroke="#94a3b8" stroke-width="1"/>
+        <rect x="535" y="229.4" width="18" height="10.6" fill="#94a3b8" stroke="#0f172a" stroke-width="0.6"/>
+        <text x="524" y="111.0" text-anchor="middle" font-size="7.2" fill="#334155">73.5</text>
+        <text x="544" y="225.4" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f172a">6.2</text>
+        <text x="534" y="254" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">PlainCNN</text>
+        <text x="534" y="265" text-anchor="middle" font-size="7.2" fill="#475569">(1.82M)</text>
+        
+        <rect x="570" y="85.9" width="18" height="154.1" fill="#64748b" opacity="0.45" stroke="#64748b" stroke-width="1"/>
+        <rect x="590" y="163.9" width="18" height="76.1" fill="#64748b" stroke="#0f172a" stroke-width="0.6"/>
+        <text x="579" y="81.9" text-anchor="middle" font-size="7.2" fill="#334155">90.6</text>
+        <text x="599" y="159.9" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f172a">44.8</text>
+        <text x="589" y="254" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">MobNetV3</text>
+        <text x="589" y="265" text-anchor="middle" font-size="7.2" fill="#475569">(1.52M)</text>
+        
+        <rect x="625" y="76.3" width="18" height="163.7" fill="#3b82f6" opacity="0.45" stroke="#3b82f6" stroke-width="1"/>
+        <rect x="645" y="94.8" width="18" height="145.2" fill="#3b82f6" stroke="#0f172a" stroke-width="0.6"/>
+        <text x="634" y="72.3" text-anchor="middle" font-size="7.2" fill="#334155">96.3</text>
+        <text x="654" y="90.8" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f172a">85.4</text>
+        <text x="644" y="254" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">PA-SCAN v1</text>
+        <text x="644" y="265" text-anchor="middle" font-size="7.2" fill="#475569">(7.50M)</text>
+        
+        <rect x="680" y="77.1" width="18" height="162.9" fill="#60a5fa" opacity="0.45" stroke="#60a5fa" stroke-width="1"/>
+        <rect x="700" y="101.9" width="18" height="138.1" fill="#60a5fa" stroke="#0f172a" stroke-width="0.6"/>
+        <text x="689" y="73.1" text-anchor="middle" font-size="7.2" fill="#334155">95.8</text>
+        <text x="709" y="97.9" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f172a">81.2</text>
+        <text x="699" y="254" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">+ElevPose</text>
+        <text x="699" y="265" text-anchor="middle" font-size="7.2" fill="#475569">(7.53M)</text>
+        
+        <rect x="735" y="74.2" width="18" height="165.8" fill="#0ea5e9" opacity="0.45" stroke="#0ea5e9" stroke-width="1"/>
+        <rect x="755" y="89.5" width="18" height="150.5" fill="#0ea5e9" stroke="#0f172a" stroke-width="0.6"/>
+        <text x="744" y="70.2" text-anchor="middle" font-size="7.2" fill="#334155">97.5</text>
+        <text x="764" y="85.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f172a">88.5</text>
+        <text x="754" y="254" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">+VisHead</text>
+        <text x="754" y="265" text-anchor="middle" font-size="7.2" fill="#475569">(7.53M)</text>
+        
+        <rect x="790" y="74.6" width="18" height="165.4" fill="#d97706" opacity="0.45" stroke="#d97706" stroke-width="1"/>
+        <rect x="810" y="89.5" width="18" height="150.5" fill="#d97706" stroke="#0f172a" stroke-width="0.6"/>
+        <text x="799" y="70.6" text-anchor="middle" font-size="7.2" fill="#334155">97.3</text>
+        <text x="819" y="85.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f172a">88.5</text>
+        <text x="809" y="254" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">v2 Full</text>
+        <text x="809" y="265" text-anchor="middle" font-size="7.2" fill="#475569">(7.64M)</text>
+        
+        <rect x="845" y="73.2" width="18" height="166.8" fill="#059669" opacity="0.45" stroke="#059669" stroke-width="1"/>
+        <rect x="865" y="85.9" width="18" height="154.1" fill="#059669" stroke="#0f172a" stroke-width="0.6"/>
+        <text x="854" y="69.2" text-anchor="middle" font-size="7.2" fill="#334155">98.1</text>
+        <text x="874" y="81.9" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f172a">90.6</text>
+        <text x="864" y="254" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">E6 PartAttn</text>
+        <text x="864" y="265" text-anchor="middle" font-size="7.2" fill="#475569">(7.57M)</text>
+        
+        <rect x="900" y="74.3" width="18" height="165.7" fill="#475569" opacity="0.45" stroke="#475569" stroke-width="1"/>
+        <rect x="920" y="87.7" width="18" height="152.3" fill="#475569" stroke="#0f172a" stroke-width="0.6"/>
+        <text x="909" y="70.3" text-anchor="middle" font-size="7.2" fill="#334155">97.5</text>
+        <text x="929" y="83.7" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f172a">89.6</text>
+        <text x="919" y="254" text-anchor="middle" font-size="8" font-weight="600" fill="#1e293b">ResNet-18</text>
+        <text x="919" y="265" text-anchor="middle" font-size="7.2" fill="#475569">(11.18M)</text>
+        
+  <rect x="520" y="32" width="12" height="10" fill="#059669" opacity="0.45" stroke="#059669" stroke-width="1"/>
+  <text x="536" y="40" font-size="8.2" fill="#334155">Left Bar: Macro-F1 (%)</text>
+  <rect x="665" y="32" width="12" height="10" fill="#059669" stroke="#0f172a" stroke-width="0.6"/>
+  <text x="681" y="40" font-size="8.2" fill="#334155">Right Bar: Exact Match (%) — E6 Peak: 98.1% F1 / 90.6% Exact</text>
+</svg>

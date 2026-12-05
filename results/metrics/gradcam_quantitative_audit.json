@@ -1,0 +1,52 @@
+{
+  "evaluated_at_utc": "2026-11-21T13:42:14.067246+00:00",
+  "checkpoint": "pascan_v2_best.pt",
+  "checkpoint_sha256_prefix": "5c3b4d511f38cf46",
+  "split": "T0_independent_test_n96",
+  "roi_policy": "full_vehicle",
+  "g1_g2_mean_energy_in_dilated_part_mask_by_layer": {
+    "stage4_14x14": 0.2212,
+    "stage5_7x7": 0.2249,
+    "fusion_14x14": 0.2987,
+    "part_attn_14x14": 0.8561
+  },
+  "g2_causal_deletion_faithfulness": {
+    "mean_prob_drop_when_part_foreground_deleted": 0.2539,
+    "mean_prob_drop_when_background_patch_deleted": 0.0003,
+    "faithfulness_ratio_fg_over_bg": 799.6
+  },
+  "g3_stratified_test_figures": [
+    {
+      "figure_file": "gradcam_sample_00_0deg.png",
+      "source_id": "combo03_elevmid_angle000",
+      "raw_file": "sample_00072_angle0_elevmid.jpg",
+      "angle": 0,
+      "elevation": "mid",
+      "layer": "part_attn_14x14"
+    },
+    {
+      "figure_file": "gradcam_sample_01_90deg.png",
+      "source_id": "combo09_elevmid_angle090",
+      "raw_file": "sample_00218_angle90_elevmid.jpg",
+      "angle": 90,
+      "elevation": "mid",
+      "layer": "part_attn_14x14"
+    },
+    {
+      "figure_file": "gradcam_sample_02_180deg.png",
+      "source_id": "combo05_elevhigh_angle180",
+      "raw_file": "sample_00132_angle180_elevhigh.jpg",
+      "angle": 180,
+      "elevation": "high",
+      "layer": "part_attn_14x14"
+    },
+    {
+      "figure_file": "gradcam_sample_03_270deg.png",
+      "source_id": "combo03_elevtop_angle270",
+      "raw_file": "sample_00094_angle270_elevtop.jpg",
+      "angle": 270,
+      "elevation": "top",
+      "layer": "part_attn_14x14"
+    }
+  ]
+}
