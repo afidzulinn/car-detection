@@ -1,0 +1,200 @@
+\begin{thebibliography}{24}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Adebayo et~al.(2018)Adebayo, Gilmer, Muelly, Goodfellow, Hardt, and
+  Kim]{adebayo2018sanity}
+Julius Adebayo, Justin Gilmer, Michael Muelly, Ian Goodfellow, Moritz Hardt,
+  and Been Kim.
+\newblock Sanity checks for saliency maps.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~31, 2018.
+
+\bibitem[Beyer et~al.(2024)Beyer, Steiner, Susano~Pinto, Kolesnikov, Wang,
+  Salz, Neumann, Alabdulmohsin, Tschannen, Bugliarello,
+  et~al.]{beyer2024paligemma}
+Lucas Beyer, Andreas Steiner, Andr{\'e} Susano~Pinto, Alexander Kolesnikov,
+  Xiao Wang, Daniel Salz, Maxim Neumann, Ibrahim Alabdulmohsin, Michael
+  Tschannen, Emanuele Bugliarello, et~al.
+\newblock {PaliGemma}: A versatile {3B VLM} for transfer.
+\newblock \emph{arXiv preprint arXiv:2407.07726}, 2024.
+
+\bibitem[Canny(1986)]{canny1986edge}
+John Canny.
+\newblock A computational approach to edge detection.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, PAMI-8\penalty0 (6):\penalty0 679--698, 1986.
+
+\bibitem[Chen et~al.(2024)Chen, Zaharia, and Zou]{chen2024frugalgpt}
+Lingjiao Chen, Matei Zaharia, and James Zou.
+\newblock {FrugalGPT}: How to use large language models while reducing cost and
+  improving performance.
+\newblock \emph{Transactions on Machine Learning Research (TMLR)}, 2024.
+
+\bibitem[Dettmers et~al.(2023)Dettmers, Pagnoni, Holtzman, and
+  Zettlemoyer]{dettmers2023qlora}
+Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, and Luke Zettlemoyer.
+\newblock {QLoRA}: Efficient finetuning of quantized {LLMs}.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~36, pages 10088--10115, 2023.
+
+\bibitem[Geifman and El-Yaniv(2017)]{geifman2017selective}
+Yonatan Geifman and Ran El-Yaniv.
+\newblock Selective classification for deep neural networks.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~30, 2017.
+
+\bibitem[Guo et~al.(2017)Guo, Pleiss, Sun, and Weinberger]{guo2017calibration}
+Chuan Guo, Geoff Pleiss, Yu~Sun, and Kilian~Q. Weinberger.
+\newblock On calibration of modern neural networks.
+\newblock In \emph{Proceedings of the International Conference on Machine
+  Learning (ICML)}, pages 1321--1330, 2017.
+
+\bibitem[He et~al.(2016)He, Zhang, Ren, and Sun]{he2016resnet}
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+\newblock Deep residual learning for image recognition.
+\newblock In \emph{Proceedings of the IEEE Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pages 770--778, 2016.
+
+\bibitem[Howard et~al.(2019)Howard, Sandler, Chu, Chen, Chen, Tan, Wang, Zhu,
+  Pang, Vasudevan, Le, and Adam]{howard2019mobilenetv3}
+Andrew Howard, Mark Sandler, Grace Chu, Liang-Chieh Chen, Bo~Chen, Mingxing
+  Tan, Weijun Wang, Yukun Zhu, Ruoming Pang, Vijay Vasudevan, Quoc~V. Le, and
+  Hartwig Adam.
+\newblock Searching for {MobileNetV3}.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, pages 1314--1324, 2019.
+
+\bibitem[Hu et~al.(2022)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen]{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Kim et~al.(2022)Kim, Shim, Peven, Qiu, Yuille, and
+  Hager]{kim2022synthetic}
+Tae~Soo Kim, Bohoon Shim, Michael Peven, Weichao Qiu, Alan~L. Yuille, and
+  Gregory~D. Hager.
+\newblock Learning from synthetic vehicles.
+\newblock In \emph{Proceedings of the IEEE/CVF Winter Conference on
+  Applications of Computer Vision (WACV) Workshops}, 2022.
+
+\bibitem[Liu et~al.(2022)Liu, Kortylewski, Zhang, Li, Guo, Liu, Yuan, Mu, Qiu,
+  and Yuille]{liu2022partseg}
+Qing Liu, Adam Kortylewski, Zhishuai Zhang, Zizhang Li, Mengqi Guo, Qihao Liu,
+  Xiaoding Yuan, Jiteng Mu, Weichao Qiu, and Alan~L. Yuille.
+\newblock Learning part segmentation through unsupervised domain adaptation
+  from synthetic vehicles.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition (CVPR)}, pages 19140--19151, 2022.
+
+\bibitem[Liu et~al.(2018)Liu, Lehman, Molino, Petroski~Such, Frank, Sergeev,
+  and Yosinski]{liu2018coordconv}
+Rosanne Liu, Joel Lehman, Piero Molino, Felipe Petroski~Such, Eric Frank, Alex
+  Sergeev, and Jason Yosinski.
+\newblock An intriguing failing of convolutional neural networks and the
+  {CoordConv} solution.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~31, pages 9605--9616, 2018.
+
+\bibitem[Liu et~al.(2024)Liu, Zeng, Ren, Li, Zhang, Yang, Jiang, Li, Yang, Su,
+  Zhu, and Zhang]{liu2024groundingdino}
+Shilong Liu, Zhaoyang Zeng, Tianhe Ren, Feng Li, Hao Zhang, Jie Yang, Qing
+  Jiang, Chunyuan Li, Jianwei Yang, Hang Su, Jun Zhu, and Lei Zhang.
+\newblock {Grounding DINO}: Marrying {DINO} with grounded pre-training for
+  open-set object detection.
+\newblock In \emph{Proceedings of the European Conference on Computer Vision
+  (ECCV)}, pages 38--55, 2024.
+
+\bibitem[Marafioti et~al.(2025)Marafioti, Zohar, Farr{\'e}, Noyan, Bakouch,
+  Cuenca, Zakka, Ben~Allal, Lozhkov, Tazi, Srivastav, Lochner, Larcher, Morlon,
+  Tunstall, von Werra, and Wolf]{marafioti2025smolvlm}
+Andr{\'e}s Marafioti, Orr Zohar, Miquel Farr{\'e}, Merve Noyan, Elie Bakouch,
+  Pedro Cuenca, Cyril Zakka, Loubna Ben~Allal, Anton Lozhkov, Nouamane Tazi,
+  Vaibhav Srivastav, Joshua Lochner, Hugo Larcher, Mathieu Morlon, Lewis
+  Tunstall, Leandro von Werra, and Thomas Wolf.
+\newblock {SmolVLM}: Redefining small and efficient multimodal models.
+\newblock \emph{arXiv preprint arXiv:2504.05299}, 2025.
+
+\bibitem[Miao et~al.(2021)Miao, Lu, Liu, Zhang, Manocha, and
+  Zhou]{miao2021parsing}
+Hui Miao, Feixiang Lu, Zongdai Liu, Liangjun Zhang, Dinesh Manocha, and Bin
+  Zhou.
+\newblock Robust {2D/3D} vehicle parsing in arbitrary camera views for {CVIS}.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, 2021.
+
+\bibitem[Micikevicius et~al.(2018)Micikevicius, Narang, Alben, Diamos, Elsen,
+  Garc{\'i}a, Ginsburg, Houston, Kuchaiev, Venkatesh, and
+  Wu]{micikevicius2018mixed}
+Paulius Micikevicius, Sharan Narang, Jonah Alben, Gregory~F. Diamos, Erich
+  Elsen, David Garc{\'i}a, Boris Ginsburg, Michael Houston, Oleksii Kuchaiev,
+  Ganesh Venkatesh, and Hao Wu.
+\newblock Mixed precision training.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2018.
+
+\bibitem[M{\"u}ller et~al.(2019)M{\"u}ller, Kornblith, and
+  Hinton]{muller2019labelsmoothing}
+Rafael M{\"u}ller, Simon Kornblith, and Geoffrey~E. Hinton.
+\newblock When does label smoothing help?
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~32, pages 4694--4703, 2019.
+
+\bibitem[Perez et~al.(2018)Perez, Strub, de~Vries, Dumoulin, and
+  Courville]{perez2018film}
+Ethan Perez, Florian Strub, Harm de~Vries, Vincent Dumoulin, and Aaron
+  Courville.
+\newblock {FiLM}: Visual reasoning with a general conditioning layer.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~32, pages 3942--3951, 2018.
+
+\bibitem[Radford et~al.(2021)Radford, Kim, Hallacy, Ramesh, Goh, Agarwal,
+  Sastry, Askell, Mishkin, Clark, Krueger, and Sutskever]{radford2021clip}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
+  Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark,
+  Gretchen Krueger, and Ilya Sutskever.
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock In \emph{Proceedings of the International Conference on Machine
+  Learning (ICML)}, volume 139, pages 8748--8763, 2021.
+
+\bibitem[Selvaraju et~al.(2017)Selvaraju, Cogswell, Das, Vedantam, Parikh, and
+  Batra]{selvaraju2017gradcam}
+Ramprasaath~R. Selvaraju, Michael Cogswell, Abhishek Das, Ramakrishna Vedantam,
+  Devi Parikh, and Dhruv Batra.
+\newblock {Grad-CAM}: Visual explanations from deep networks via gradient-based
+  localization.
+\newblock In \emph{Proceedings of the IEEE International Conference on Computer
+  Vision (ICCV)}, pages 618--626, 2017.
+
+\bibitem[Tobin et~al.(2017)Tobin, Fong, Ray, Schneider, Zaremba, and
+  Abbeel]{tobin2017domain}
+Josh Tobin, Rachel Fong, Alex Ray, Jonas Schneider, Wojciech Zaremba, and
+  Pieter Abbeel.
+\newblock Domain randomization for transferring deep neural networks from
+  simulation to the real world.
+\newblock In \emph{Proceedings of the IEEE/RSJ International Conference on
+  Intelligent Robots and Systems (IROS)}, pages 23--30, 2017.
+
+\bibitem[Wang et~al.(2022)Wang, Gupta, Han, Wang, Ganlath, Ammar, and
+  Tiwari]{wang2022mobility}
+Ziran Wang, Rohit Gupta, Kyungtae Han, Haoxin Wang, Akila Ganlath, Nejib Ammar,
+  and Prashant Tiwari.
+\newblock Mobility digital twin: Concept, architecture, case study, and future
+  challenges.
+\newblock \emph{IEEE Internet of Things Journal}, 9\penalty0 (18):\penalty0
+  17452--17467, 2022.
+
+\bibitem[Woo et~al.(2018)Woo, Park, Lee, and Kweon]{woo2018cbam}
+Sanghyun Woo, Jongchan Park, Joon-Young Lee, and In~So Kweon.
+\newblock {CBAM}: Convolutional block attention module.
+\newblock In \emph{Proceedings of the European Conference on Computer Vision
+  (ECCV)}, pages 3--19, 2018.
+
+\end{thebibliography}
