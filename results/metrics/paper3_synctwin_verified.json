@@ -1,0 +1,334 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "checkpoint": "pascan_v2_best.pt",
+  "concurrency_benchmark": {
+    "1_streams": {
+      "n_clients": 1,
+      "total_frames": 40,
+      "median_ms": 12.76,
+      "mean_ms": 13.96,
+      "p95_ms": 18.48,
+      "aggregate_fps": 71.4,
+      "per_client_fps": 71.4,
+      "peak_vram_mb": 64.34,
+      "cross_session_contaminations": 0,
+      "contamination_rate": 0.0
+    },
+    "2_streams": {
+      "n_clients": 2,
+      "total_frames": 80,
+      "median_ms": 20.98,
+      "mean_ms": 22.56,
+      "p95_ms": 28.54,
+      "aggregate_fps": 87.7,
+      "per_client_fps": 43.9,
+      "peak_vram_mb": 73.04,
+      "cross_session_contaminations": 0,
+      "contamination_rate": 0.0
+    },
+    "4_streams": {
+      "n_clients": 4,
+      "total_frames": 160,
+      "median_ms": 40.35,
+      "mean_ms": 42.57,
+      "p95_ms": 48.7,
+      "aggregate_fps": 93.1,
+      "per_client_fps": 23.3,
+      "peak_vram_mb": 91.02,
+      "cross_session_contaminations": 0,
+      "contamination_rate": 0.0
+    },
+    "8_streams": {
+      "n_clients": 8,
+      "total_frames": 320,
+      "median_ms": 85.66,
+      "mean_ms": 89.66,
+      "p95_ms": 117.15,
+      "aggregate_fps": 88.2,
+      "per_client_fps": 11.0,
+      "peak_vram_mb": 125.82,
+      "cross_session_contaminations": 0,
+      "contamination_rate": 0.0
+    }
+  },
+  "temporal_hysteresis_benchmark": {
+    "clean_orbital_stream": [
+      {
+        "strategy": "Raw Per-Frame (tau*)",
+        "total_frames": 576,
+        "spurious_flips": 25,
+        "sfr_per_min": 78.12,
+        "mean_lag_frames": 0.09,
+        "mean_lag_ms": 2.9,
+        "tem_pct": 92.71,
+        "mean_acc_pct": 98.44,
+        "macro_f1": 0.9767
+      },
+      {
+        "strategy": "EMA Smoothing (alpha=0.35)",
+        "total_frames": 576,
+        "spurious_flips": 10,
+        "sfr_per_min": 31.25,
+        "mean_lag_frames": 1.09,
+        "mean_lag_ms": 36.3,
+        "tem_pct": 93.06,
+        "mean_acc_pct": 98.19,
+        "macro_f1": 0.9726
+      },
+      {
+        "strategy": "3-Frame Buffer (Delta=0.00)",
+        "total_frames": 576,
+        "spurious_flips": 25,
+        "sfr_per_min": 78.12,
+        "mean_lag_frames": 1.03,
+        "mean_lag_ms": 34.3,
+        "tem_pct": 91.67,
+        "mean_acc_pct": 97.85,
+        "macro_f1": 0.9676
+      },
+      {
+        "strategy": "Dual-Threshold Hysteresis (Delta=0.16)",
+        "total_frames": 576,
+        "spurious_flips": 11,
+        "sfr_per_min": 34.38,
+        "mean_lag_frames": 1.15,
+        "mean_lag_ms": 38.2,
+        "tem_pct": 92.71,
+        "mean_acc_pct": 98.02,
+        "macro_f1": 0.9702
+      },
+      {
+        "strategy": "Visibility-Aware Hysteresis + Hold",
+        "total_frames": 576,
+        "spurious_flips": 9,
+        "sfr_per_min": 28.12,
+        "mean_lag_frames": 1.62,
+        "mean_lag_ms": 53.9,
+        "tem_pct": 91.15,
+        "mean_acc_pct": 97.57,
+        "macro_f1": 0.9637
+      }
+    ],
+    "noisy_orbital_stream_sigma010": [
+      {
+        "strategy": "Raw Per-Frame (tau*)",
+        "total_frames": 576,
+        "spurious_flips": 77,
+        "sfr_per_min": 240.62,
+        "mean_lag_frames": 0.06,
+        "mean_lag_ms": 2.0,
+        "tem_pct": 90.28,
+        "mean_acc_pct": 97.64,
+        "macro_f1": 0.9659
+      },
+      {
+        "strategy": "EMA Smoothing (alpha=0.35)",
+        "total_frames": 576,
+        "spurious_flips": 21,
+        "sfr_per_min": 65.62,
+        "mean_lag_frames": 1.15,
+        "mean_lag_ms": 38.2,
+        "tem_pct": 92.53,
+        "mean_acc_pct": 97.71,
+        "macro_f1": 0.9664
+      },
+      {
+        "strategy": "3-Frame Buffer (Delta=0.00)",
+        "total_frames": 576,
+        "spurious_flips": 38,
+        "sfr_per_min": 118.75,
+        "mean_lag_frames": 1.06,
+        "mean_lag_ms": 35.3,
+        "tem_pct": 90.62,
+        "mean_acc_pct": 97.22,
+        "macro_f1": 0.9597
+      },
+      {
+        "strategy": "Dual-Threshold Hysteresis (Delta=0.16)",
+        "total_frames": 576,
+        "spurious_flips": 20,
+        "sfr_per_min": 62.5,
+        "mean_lag_frames": 1.18,
+        "mean_lag_ms": 39.2,
+        "tem_pct": 92.36,
+        "mean_acc_pct": 97.53,
+        "macro_f1": 0.9639
+      },
+      {
+        "strategy": "Visibility-Aware Hysteresis + Hold",
+        "total_frames": 576,
+        "spurious_flips": 18,
+        "sfr_per_min": 56.25,
+        "mean_lag_frames": 1.65,
+        "mean_lag_ms": 54.9,
+        "tem_pct": 90.8,
+        "mean_acc_pct": 97.05,
+        "macro_f1": 0.9569
+      }
+    ]
+  },
+  "adaptive_roi_shift_benchmark": [
+    {
+      "condition": "Canonical (0 px, 1.00x)",
+      "dx_raw": 0,
+      "dy_raw": 0,
+      "scale": 1.0,
+      "estimated_stream_drift": {
+        "dx": 0.2,
+        "dy": 0.0,
+        "scale": 1.0
+      },
+      "static_roi": {
+        "mean_acc_pct": 97.29,
+        "macro_f1": 0.9732,
+        "exact_match_pct": 88.54
+      },
+      "single_frame_adaptive_roi": {
+        "mean_acc_pct": 61.88,
+        "macro_f1": 0.5232,
+        "exact_match_pct": 5.21
+      },
+      "stream_calibrated_adaptive_roi": {
+        "mean_acc_pct": 97.29,
+        "macro_f1": 0.9732,
+        "exact_match_pct": 88.54
+      },
+      "delta_f1_stream_vs_static": 0.0
+    },
+    {
+      "condition": "Shift +24 px (+8 px ROI)",
+      "dx_raw": 24,
+      "dy_raw": 16,
+      "scale": 1.0,
+      "estimated_stream_drift": {
+        "dx": 24.2,
+        "dy": 16.0,
+        "scale": 1.0
+      },
+      "static_roi": {
+        "mean_acc_pct": 47.71,
+        "macro_f1": 0.3537,
+        "exact_match_pct": 3.12
+      },
+      "single_frame_adaptive_roi": {
+        "mean_acc_pct": 61.88,
+        "macro_f1": 0.5232,
+        "exact_match_pct": 5.21
+      },
+      "stream_calibrated_adaptive_roi": {
+        "mean_acc_pct": 97.29,
+        "macro_f1": 0.9732,
+        "exact_match_pct": 88.54
+      },
+      "delta_f1_stream_vs_static": 0.6195
+    },
+    {
+      "condition": "Shift +48 px (+16 px ROI)",
+      "dx_raw": 48,
+      "dy_raw": 32,
+      "scale": 1.0,
+      "estimated_stream_drift": {
+        "dx": 48.2,
+        "dy": 32.0,
+        "scale": 1.0
+      },
+      "static_roi": {
+        "mean_acc_pct": 45.62,
+        "macro_f1": 0.2681,
+        "exact_match_pct": 1.04
+      },
+      "single_frame_adaptive_roi": {
+        "mean_acc_pct": 61.88,
+        "macro_f1": 0.5232,
+        "exact_match_pct": 5.21
+      },
+      "stream_calibrated_adaptive_roi": {
+        "mean_acc_pct": 97.29,
+        "macro_f1": 0.9732,
+        "exact_match_pct": 88.54
+      },
+      "delta_f1_stream_vs_static": 0.7051
+    },
+    {
+      "condition": "Zoom Out (0.85x scale)",
+      "dx_raw": 0,
+      "dy_raw": 0,
+      "scale": 0.85,
+      "estimated_stream_drift": {
+        "dx": 0.3,
+        "dy": 0.1,
+        "scale": 0.852
+      },
+      "static_roi": {
+        "mean_acc_pct": 55.0,
+        "macro_f1": 0.423,
+        "exact_match_pct": 5.21
+      },
+      "single_frame_adaptive_roi": {
+        "mean_acc_pct": 53.54,
+        "macro_f1": 0.3759,
+        "exact_match_pct": 5.21
+      },
+      "stream_calibrated_adaptive_roi": {
+        "mean_acc_pct": 97.29,
+        "macro_f1": 0.9732,
+        "exact_match_pct": 88.54
+      },
+      "delta_f1_stream_vs_static": 0.5502
+    },
+    {
+      "condition": "Zoom In (1.15x scale)",
+      "dx_raw": 0,
+      "dy_raw": 0,
+      "scale": 1.15,
+      "estimated_stream_drift": {
+        "dx": 0.1,
+        "dy": -1.6,
+        "scale": 1.159
+      },
+      "static_roi": {
+        "mean_acc_pct": 60.62,
+        "macro_f1": 0.5495,
+        "exact_match_pct": 10.42
+      },
+      "single_frame_adaptive_roi": {
+        "mean_acc_pct": 55.21,
+        "macro_f1": 0.5066,
+        "exact_match_pct": 4.17
+      },
+      "stream_calibrated_adaptive_roi": {
+        "mean_acc_pct": 96.67,
+        "macro_f1": 0.9672,
+        "exact_match_pct": 87.5
+      },
+      "delta_f1_stream_vs_static": 0.4177
+    },
+    {
+      "condition": "Combined (+36 px, 0.90x)",
+      "dx_raw": 36,
+      "dy_raw": -24,
+      "scale": 0.9,
+      "estimated_stream_drift": {
+        "dx": 36.2,
+        "dy": -25.4,
+        "scale": 0.901
+      },
+      "static_roi": {
+        "mean_acc_pct": 52.71,
+        "macro_f1": 0.3549,
+        "exact_match_pct": 4.17
+      },
+      "single_frame_adaptive_roi": {
+        "mean_acc_pct": 56.88,
+        "macro_f1": 0.4756,
+        "exact_match_pct": 3.12
+      },
+      "stream_calibrated_adaptive_roi": {
+        "mean_acc_pct": 95.83,
+        "macro_f1": 0.9585,
+        "exact_match_pct": 83.33
+      },
+      "delta_f1_stream_vs_static": 0.6036
+    }
+  ]
+}
