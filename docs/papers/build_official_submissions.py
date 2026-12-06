@@ -443,7 +443,7 @@ def build_paper1_elsevier_tex() -> str:
 
 \author[inst1]{{Afidzulinn\corref{{cor1}}}}
 \ead{{{AUTHOR_EMAIL}}}
-\cortext[cor1]{{Corresponding author. E-mail address: \texttt{{{AUTHOR_EMAIL}}}. Reproducible code and split manifests: \url{{https://github.com/afidzulinn/car-detection}}.}}
+\cortext[cor1]{{Corresponding author. E-mail address: \texttt{{{AUTHOR_EMAIL}}}. Source code and reproducible split manifests are available from the corresponding author upon reasonable request via email.}}
 
 \affiliation[inst1]{{organization={{Independent Computer Vision Research}}, country={{Indonesia}}}}
 
@@ -733,7 +733,7 @@ We presented \textbf{{PA-SCAN v2}}, a visibility-aware and component-specific po
 The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \section*{{Data and Code Availability}}
-All source code, split manifests (\texttt{{T0}}, \texttt{{T1}}, \texttt{{T2}}), counterfactual mask scripts, and experiment registries are publicly available at \url{{https://github.com/afidzulinn/car-detection}}.
+Source code, split manifests (\texttt{{T0}}, \texttt{{T1}}, \texttt{{T2}}), counterfactual mask scripts, and experimental artifacts are available from the corresponding author upon reasonable request via email (\texttt{{{AUTHOR_EMAIL}}}).
 
 \bibliographystyle{{elsarticle-num}}
 \bibliography{{references}}
@@ -956,7 +956,7 @@ Our verified specialist evaluations already establish a demanding bar for multim
 Automated vehicle closure inspection supports Door Opening Warning (DOW) cyclist safety and automated quality assurance. However, relying on unverified VLM generations in safety-critical ADAS introduces hallucination risks; our Visibility-Gated Cascade mitigates this via explicit schema parsing, chirality auditing, and deterministic specialist fallbacks. Completing the \texttt{{[PENDING\_GPU\_RUN]}} benchmarks on \texttt{{T0/T1/T2/T6}} and extending evaluation to real-world multi-vehicle photographs remain essential before journal submission.
 
 \paragraph{{TMLR Reproducibility Statement.}}
-All dataset manifests, split files (\texttt{{T0}}, \texttt{{T1}}, \texttt{{T2}}), QLoRA training script (\texttt{{vlm/finetune.py}}), and Grounding DINO evaluation script (\texttt{{visual\_grounding/inference.py}}) are version-controlled under \url{{https://github.com/afidzulinn/car-detection}} (anonymized upon OpenReview submission).
+Dataset manifests, verified split files (\texttt{{T0}}, \texttt{{T1}}, \texttt{{T2}}), and evaluation scripts are available from the corresponding author upon reasonable request via email (\texttt{{{AUTHOR_EMAIL}}}).
 
 \bibliography{{references}}
 \bibliographystyle{{tmlr}}
@@ -1153,7 +1153,7 @@ We presented \textbf{{SyncTwin-Vision}}, a hardened end-to-end real-time visual-
 \begin{{itemize}}
     \item \textbf{{Funding:}} No external funding was received for conducting this study.
     \item \textbf{{Conflict of interest:}} The author declares no competing financial or non-financial interests.
-    \item \textbf{{Data and code availability:}} The complete SyncTwin-Vision codebase, hardened FastAPI backend, Chrome MV3 extension, and verification tests are publicly available at \url{{https://github.com/afidzulinn/car-detection}}.
+    \item \textbf{{Data and code availability:}} Source code, inference gateway, browser capture client, and verification tests are available from the corresponding author upon reasonable request via email (\texttt{{{AUTHOR_EMAIL}}}).
 \end{{itemize}}
 
 \bibliography{{references}}

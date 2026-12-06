@@ -20,8 +20,7 @@
 \author{%
   \textbf{Afidz Ulinnuha}\\
   Independent Researcher, Indonesia\\
-  \texttt{afidz.ulinnuha@omniateknologi.com}\\
-  \small Code and Reproducible Benchmarks: \url{https://github.com/afidzulinn/car-detection}
+  \texttt{afidz.ulinnuha@omniateknologi.com}
 }
 
 \date{}
@@ -49,7 +48,7 @@ Moving from offline evaluation to live continuous video streams introduces three
 
 To solve all three operational bottlenecks simultaneously, we introduce \textbf{SyncTwin-Vision}, contributing:
 \begin{itemize}
-    \item \textbf{Hardened End-to-End Real-Time Architecture:} A production browser-to-GPU pipeline (\texttt{extension/} + \texttt{backend/} + \texttt{frontend/}) verified across $1, 2, 4, 8$ concurrent streams at \textbf{12.76 ms} median E2E latency (\textbf{71.4 FPS} single stream, \textbf{93.1 FPS} peak aggregate throughput) using only $64.3$--$125.8\text{ MB}$ VRAM and achieving \textbf{0.00\%} cross-session contamination ($0/576$ interleaved frames).
+    \item \textbf{Hardened End-to-End Real-Time Architecture:} A production browser-to-GPU pipeline (browser capture client, inference gateway, and 3D telemetry dashboard) verified across $1, 2, 4, 8$ concurrent streams at \textbf{12.76 ms} median E2E latency (\textbf{71.4 FPS} single stream, \textbf{93.1 FPS} peak aggregate throughput) using only $64.3$--$125.8\text{ MB}$ VRAM and achieving \textbf{0.00\%} cross-session contamination ($0/576$ interleaved frames).
     \item \textbf{Dual-Threshold and Visibility-Aware Temporal Hysteresis:} A mathematically bounded streaming state machine grounded in hysteresis deadband theory \cite{canny1986edge} and selective risk gating \cite{geifman2017selective}, empirically validated on continuous $360^\circ$ clean and noisy orbital streams across five filtering baselines ($3.85\times$--$4.28\times$ flip-rate suppression at $39.2$--$54.9\text{ ms}$ transition lag).
     \item \textbf{Unsupervised Stream-Calibrated Adaptive ROI Drift Compensator:} A label-free, pose-oracle-free framing compensator that aggregates running median foreground centroids and bounding-box diagonals across the inspection stream to cancel per-angle silhouette asymmetry, recovering \textbf{0.9585--0.9732 Macro-F1} ($+0.4177$ to $+0.7051$ F1 over static crops; $83.3\%$--$88.5\%$ exact match) across severe translation, zoom, and combined framing shifts.
 \end{itemize}
@@ -167,12 +166,12 @@ T_{\text{E2E}} = T_{\text{cap}} + T_{\text{dec}} + T_{\text{roi}} + T_{\text{inf
 \end{equation}
 where $T_{\text{dec}}$ is JPEG decoding, $T_{\text{roi}}$ is adaptive crop + $224\times 224$ normalization, $T_{\text{inf}}$ is FP16 AMP GPU inference ($6.01\text{ ms}$ FP32 standalone, $12.76\text{ ms}$ full single-stream E2E including JPEG decode and tensor transfer), and $T_{\text{hyst}} < 0.05\text{ ms}$.
 
-To guarantee production safety under concurrent multi-vehicle load, the gateway (\texttt{backend/app.py}) and browser client (\texttt{extension/}) enforce four invariant contracts verified by automated regression tests (\texttt{tests/test\_p0\_p1\_controls.py}, 8/8 PASS):
+To guarantee production safety under concurrent multi-vehicle load, the inference gateway and browser capture client enforce four invariant contracts verified by automated regression tests (8/8 PASS):
 \begin{enumerate}
-    \item \textbf{Per-Vehicle \texttt{SessionStateStore} Isolation:} Every WebSocket stream binds to an explicit \texttt{vehicle\_id} key owning an isolated rolling probability buffer and hysteresis state vector $\mathbf{s}_t^{(v)} \in \{0,1\}^5$. Session disconnect deterministically calls \texttt{remove\_session(vehicle\_id)} to release state buffers with zero cross-vehicle bleed.
-    \item \textbf{Fail-Closed Readiness and Restricted CORS:} Wildcard CORS is replaced by an explicit allowlist (\texttt{ALLOWED\_ORIGINS}), and an HTTP \texttt{503} readiness guard (\texttt{\_require\_model\_ready}) refuses inference requests whenever model checkpoints are absent rather than silently serving uninitialized weights.
-    \item \textbf{Least-Privilege Browser Capture (Chrome MV3):} Broad \texttt{<all\_urls>} host permissions are removed, dashboard tabs are excluded to prevent infinite self-mirroring feedback loops, and WebSocket reconnect timers are deterministically cancelled via an explicit \texttt{isStreaming} guard.
-    \item \textbf{Unified Probability vs.\ Confidence Semantics:} Every REST and WebSocket message preserves raw open probability $p_{t,k} = P(y_{t,k}=1 \mid I_t)$ separately from predicted-class confidence under a single unified $\ge$ decision policy (\texttt{model/decision\_policy.py}):
+    \item \textbf{Per-Vehicle \texttt{SessionStateStore} Isolation:} Every WebSocket stream binds to an explicit \texttt{vehicle\_id} key owning an isolated rolling probability buffer and hysteresis state vector $\mathbf{s}_t^{(v)} \in \{0,1\}^5$. Session disconnect deterministically releases the corresponding state buffers with zero cross-vehicle bleed.
+    \item \textbf{Fail-Closed Readiness and Restricted CORS:} Wildcard CORS is replaced by an explicit origin allowlist, and an HTTP \texttt{503} readiness guard refuses inference requests whenever model checkpoints are absent rather than silently serving uninitialized weights.
+    \item \textbf{Least-Privilege Browser Capture (Chrome MV3):} Broad \texttt{<all\_urls>} host permissions are removed, dashboard tabs are excluded to prevent infinite self-mirroring feedback loops, and WebSocket reconnect timers are deterministically cancelled upon stream stop.
+    \item \textbf{Unified Probability vs.\ Confidence Semantics:} Every REST and WebSocket message preserves raw open probability $p_{t,k} = P(y_{t,k}=1 \mid I_t)$ separately from predicted-class confidence under a single unified $\ge$ decision policy:
     \begin{equation}
     \hat{y}_{t,k} = \mathbb{I}[p_{t,k} \ge \tau_k^*], \qquad
     c_{t,k} = s_{t,k}\,p_{t,k} + (1 - s_{t,k})\,(1 - p_{t,k}).
@@ -181,7 +180,7 @@ To guarantee production safety under concurrent multi-vehicle load, the gateway 
 \end{enumerate}
 
 \subsection{Dual-Threshold and Visibility-Aware Temporal Hysteresis}
-Single-threshold decoding amplifies small probability fluctuations whenever true probability lies near $\tau_k^*$. In SyncTwin-Vision (\texttt{model/change\_detector.py}), each isolated vehicle session maintains a $W$-frame rolling mean probability $\bar{p}_{t,k} = \frac{1}{W}\sum_{j=0}^{W-1} p_{t-j,k}$ ($W=3$) paired with per-component open and close thresholds centered on validation-frozen $\tau_k^*$:
+Single-threshold decoding amplifies small probability fluctuations whenever true probability lies near $\tau_k^*$. In SyncTwin-Vision, each isolated vehicle session maintains a $W$-frame rolling mean probability $\bar{p}_{t,k} = \frac{1}{W}\sum_{j=0}^{W-1} p_{t-j,k}$ ($W=3$) paired with per-component open and close thresholds centered on validation-frozen $\tau_k^*$:
 \begin{equation}
 \tau_{\text{open},k} = \min(\tau_k^* + \tfrac{\Delta}{2},\; 0.95), \qquad
 \tau_{\text{close},k} = \max(\tau_k^* - \tfrac{\Delta}{2},\; 0.05), \qquad \Delta = 0.16.
@@ -246,7 +245,7 @@ Applying the exact inverse framing transform crops a box of width $W_{\text{roi}
 
 \section{Experimental Validation and Hardware Benchmarks}
 \label{sec:experiments}
-All experiments execute directly on an NVIDIA GeForce RTX 3050 Laptop GPU ($4\text{ GB}$ VRAM) and host CPU using the trained Multi-Scale PA-SCAN v2 checkpoint (\path{checkpoints/pascan_v2_best.pt}, $7.64\text{M}$ parameters, $0.875\text{ GMACs}$), verified leak-free splits (\path{results/manifests/splits/t0_within_grid.json}), and canonical $1264\times 625$ renders (\path{dataset/raw/}). All raw results are archived in \path{results/metrics/paper3_synctwin_verified.json} and \path{arxiv_v2_verified_audit.json}.
+All experiments execute directly on an NVIDIA GeForce RTX 3050 Laptop GPU ($4\text{ GB}$ VRAM) and host CPU using the trained Multi-Scale PA-SCAN v2 model ($7.64\text{M}$ parameters, $0.875\text{ GMACs}$), verified leak-free splits (\texttt{T0}), and canonical $1264\times 625$ vehicle renders.
 
 \subsection{Multi-Client Concurrency Throughput and Session Isolation Audit}
 We benchmark $1, 2, 4$, and $8$ concurrent client threads streaming live JPEG-encoded $1264\times 625$ frames (quality $85$) through full decoding, \texttt{full\_vehicle} ROI cropping, tensor normalization, FP16 AMP GPU inference, and thread-safe per-vehicle \texttt{SessionStateStore} hysteresis updates. To audit cross-session contamination rigorously, even-indexed vehicles continuously stream an \texttt{all-open} vehicle $(1,1,1,1,1)$ while odd-indexed vehicles concurrently stream an \texttt{all-closed} vehicle $(0,0,0,0,0)$ at identical viewpoint ($45^\circ$, \texttt{high}). After the $3$-frame warmup buffer, every frame is checked against its own vehicle's exact 5-component ground truth ($576$ total post-warmup frames across all concurrency levels).
@@ -365,7 +364,7 @@ SyncTwin-Vision demonstrates that bridging static computer vision models to real
 \begin{itemize}
     \item \textbf{Practical Deployment Recipe:} On single-GPU edge nodes, pair FP16 AMP PA-SCAN v2 ($12.76\text{ ms}$ E2E, $64.3\text{ MB}$ VRAM) with per-\texttt{vehicle\_id} \texttt{SessionStateStore}, Dual-Threshold Hysteresis ($\Delta=0.16, W=3$) for responsive low-jitter synchronization ($3.85\times$ flip reduction, $39.2\text{ ms}$ lag), and Stream-Calibrated Adaptive ROI to neutralize camera mounting drift.
     \item \textbf{Limitations and Honest Scope:} First, our morphological foreground extractor assumes a studio or background-subtracted inspection bay; in cluttered outdoor real-world environments (\textbf{Protocol T3}), the morphological box extractor should be replaced by a lightweight vehicle bounding-box detector while retaining the identical running-median drift equations (Eqs.~\ref{eq:est_scale}--\ref{eq:est_shift}). Second, all neural weights in this study were trained on a single canonical 3D SUV mesh; extending SyncTwin-Vision to unseen vehicle body styles (sedans, hatchbacks, MPVs) and real-world outdoor video requires multi-mesh domain randomization \cite{tobin2017domain} and real-world paired ground-truth telemetry, which we explicitly scope as future work.
-    \item \textbf{Reproducibility and Ethics:} All backend code (\path{backend/app.py}), hysteresis logic (\path{model/change_detector.py}), Chrome MV3 extension (\path{extension/}), automated verification tests (\path{tests/test_p0_p1_controls.py}), and benchmark scripts (\path{experiments/run_paper3_synctwin_benchmarks.py}) are publicly released at \url{https://github.com/afidzulinn/car-detection}. No personal data or human subjects are captured in the synthetic dataset.
+    \item \textbf{Code Availability and Ethics:} Source code, backend services, browser capture client, automated verification tests, and benchmark artifacts are available from the corresponding author upon reasonable request via email (\texttt{afidz.ulinnuha@omniateknologi.com}). No personal data or human subjects are captured in the synthetic dataset.
 \end{itemize}
 
 \section{Conclusion}

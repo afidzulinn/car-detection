@@ -380,8 +380,7 @@ def build_tex(p2: dict, full: dict, v2_hw: dict, gcam: dict) -> str:
 \author{{%
   \textbf{{Afidz Ulinnuha}}\\
   Independent Researcher, Indonesia\\
-  \texttt{{afidz.ulinnuha@omniateknologi.com}}\\
-  \small Code and Reproducible Benchmarks: \url{{https://github.com/afidzulinn/car-detection}}
+  \texttt{{afidz.ulinnuha@omniateknologi.com}}
 }}
 
 \date{{}}
@@ -487,7 +486,7 @@ R_{{\text{{cascade}}}} &= (1 - \alpha)\,R_{{\text{{CNN}}}}^{{(\text{{fast}})}} +
 
 \section{{Empirical Cross-Paradigm Results}}
 \label{{sec:experiments}}
-All benchmarks execute on an NVIDIA GeForce RTX 3050 Laptop GPU ($4\text{{ GB}}$ VRAM); complete JSON logs are archived in \path{{results/metrics/paper2_vlm_grounding_verified.json}} and \path{{p2_p3_full_benchmark.json}}.
+All benchmarks execute on an NVIDIA GeForce RTX 3050 Laptop GPU ($4\text{{ GB}}$ VRAM) under identical leak-free split manifests and deterministic evaluation protocols.
 
 \subsection{{The Specialist--Foundation Crossover Across T0, T1, T2, and T6-Heavy}}
 
@@ -606,8 +605,8 @@ Table~\ref{{tab:p2_cost}} and Fig.~\ref{{fig:p2_cost}} highlight two critical de
 \label{{sec:discussion}}
 \begin{{itemize}}
     \item \textbf{{When to Use Which Paradigm:}} Deploy a compact coordinate-aware specialist CNN (PA-SCAN v2) whenever camera geometry stays within a calibrated inspection envelope and sub-10\,ms latency or exact 5-part state consistency is required. Deploy foundation vision encoders (CLIP ViT-B/32 probe) when arbitrary unseen viewpoints (\textbf{{T1/T2}}) must be handled with limited labeled data. Avoid zero-shot generative VLMs without domain LoRA or constrained JSON grammars due to severe schema violation ($100\%$ FVR) and false-open hallucination biases.
-    \item \textbf{{Limitations:}} To fit all zero-shot, LoRA training, and grounding runs cleanly on a single $4\text{{ GB}}$ laptop GPU with zero placeholder results, our generative VLM tier evaluates the $500\text{{M}}$-parameter SmolVLM-500M-Instruct rather than larger $3\text{{B}}$--$7\text{{B}}$ VLMs such as PaliGemma-3B \cite{{beyer2024paligemma}} or Qwen2.5-VL. Larger multi-billion-parameter VLMs fine-tuned with 4-bit QLoRA \cite{{dettmers2023qlora}} on multi-GPU clusters may achieve higher \textbf{{T0}} and \textbf{{T1/T2}} accuracy, albeit at even steeper latency and memory costs; our repository provides the exact \path{{vlm/finetune.py}} recipe for scaling to PaliGemma-3B. Furthermore, all experiments evaluate a single canonical 3D SUV asset; multi-vehicle real-world evaluation remains future work.
-    \item \textbf{{Reproducibility:}} The complete cross-paradigm benchmark script (\path{{experiments/run_paper2_vlm_grounding_benchmark.py}}), verified split manifests (\path{{results/manifests/splits/}}), and raw JSON outputs are publicly released at \url{{https://github.com/afidzulinn/car-detection}}.
+    \item \textbf{{Limitations:}} To fit all zero-shot, LoRA training, and grounding runs cleanly on a single $4\text{{ GB}}$ laptop GPU with zero placeholder results, our generative VLM tier evaluates the $500\text{{M}}$-parameter SmolVLM-500M-Instruct rather than larger $3\text{{B}}$--$7\text{{B}}$ VLMs such as PaliGemma-3B \cite{{beyer2024paligemma}} or Qwen2.5-VL. Larger multi-billion-parameter VLMs fine-tuned with 4-bit QLoRA \cite{{dettmers2023qlora}} on multi-GPU clusters may achieve higher \textbf{{T0}} and \textbf{{T1/T2}} accuracy, albeit at even steeper latency and memory costs; extending the same leak-free response-masked QLoRA protocol to larger VLMs remains an important direction for future work. Furthermore, all experiments evaluate a single canonical 3D SUV asset; multi-vehicle real-world evaluation remains future work.
+    \item \textbf{{Code and Artifact Availability:}} Source code, cross-paradigm benchmark scripts, verified split manifests, and raw evaluation logs are available from the corresponding author upon reasonable request via email (\texttt{{afidz.ulinnuha@omniateknologi.com}}).
 \end{{itemize}}
 
 \section{{Conclusion}}
