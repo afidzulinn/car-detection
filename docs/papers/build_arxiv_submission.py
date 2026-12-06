@@ -186,6 +186,126 @@ VERIFIED_BIB = r"""@article{wang2022mobility,
 """
 
 
+TIKZ_P1_ARCH = r"""
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Latex,
+  line cap=round,
+  line join=round,
+  arrow/.style={->, draw=ink, line width=0.8pt},
+  darrow/.style={->, draw=crim, line width=0.8pt, densely dashed},
+  mod/.style={draw=ink, line width=0.75pt, fill=slatebg, align=center, inner sep=5pt, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  bmod/.style={draw=navy, line width=0.75pt, fill=navybg, align=center, inner sep=5pt, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  tmod/.style={draw=crim, line width=0.75pt, densely dashed, fill=crimbg, align=center, inner sep=5pt, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  op/.style={circle, draw=ink, line width=0.75pt, fill=white, inner sep=1pt, minimum size=0.58cm, font=\scriptsize},
+  lbl/.style={font=\scriptsize, text=ink!85, align=center}
+]
+% --- Subtle Stage Header Labels (pure typographic hierarchy, zero pastel containers) ---
+\node[font=\footnotesize\bfseries, text=ink!75] at (0.75, 4.30) {(a) ROI + CoordConv};
+\node[font=\footnotesize\bfseries, text=ink!75] at (6.80, 4.30) {(b) Strided Backbone \& Fusion};
+\node[font=\footnotesize\bfseries, text=navy]   at (15.30, 4.30) {(c) Pose FiLM, Part Attention \& Visibility};
+\node[font=\footnotesize\bfseries, text=ink!75] at (20.65, 4.30) {(d) Heads \& Loss};
+
+\draw[draw=ink!20, line width=0.5pt] (2.15, -3.00) -- (2.15, 4.02);
+\draw[draw=ink!20, line width=0.5pt] (12.35, -3.00) -- (12.35, 4.02);
+\draw[draw=ink!20, line width=0.5pt] (18.25, -3.00) -- (18.25, 4.02);
+
+% --- 1. Real Cropped Vehicle Input + CoordConv Planes ---
+\draw[draw=ink!60, fill=slatebg, line width=0.55pt] (-0.28, 0.38) rectangle (1.18, 1.84);
+\draw[draw=navy!70, fill=navybg, line width=0.55pt] (-0.14, 0.24) rectangle (1.32, 1.70);
+\node[inner sep=0pt, draw=ink, line width=0.85pt] (img) at (0.75, 0.80)
+  {\includegraphics[width=1.48cm,height=1.48cm]{figures/thumb_input_crop.png}};
+\node[font=\tiny, text=ink!75] at (-0.13, 1.72) {$Y$};
+\node[font=\tiny, text=navy]   at (0.01, 1.58) {$X$};
+\node[lbl, anchor=north] at (0.75, -0.06) {\texttt{full\_vehicle} ROI\\$+ (X,Y) \in \mathbb{R}^{5\times 224\times 224}$};
+
+% --- 2. Strided Residual Backbone & Multi-Scale Fusion ---
+\node[mod, text width=2.40cm, minimum height=1.32cm] (s14) at (3.80, 0.80)
+  {\textbf{Stages 1--4}\\Strided ResBlocks\\{\scriptsize $32{\to}64{\to}128{\to}256$}};
+\node[lbl, anchor=north] at (3.80, -0.02) {$\mathbf{F}_4 \in \mathbb{R}^{256\times 14\times 14}$};
+
+\node[mod, text width=2.30cm, minimum height=1.22cm] (s5) at (6.95, 0.80)
+  {\textbf{Stage 5 + CBAM}\\Unit-Centered\\{\scriptsize $0.5{+}\sigma(\mathrm{SE})\otimes\mathrm{SA}$}};
+\node[lbl, anchor=north west] at (7.06, 0.04) {$\tilde{\mathbf{F}}_5 \in \mathbb{R}^{512\times 7\times 7}$};
+
+\node[op] (up)  at (8.85, 0.80) {$\uparrow\!2\times$};
+\node[op] (cat) at (9.85, 0.80) {$[\cdot;\cdot]$};
+\node[mod, text width=1.65cm, minimum height=1.05cm] (proj) at (11.15, 0.80)
+  {\textbf{$1{\times}1$ Conv}\\{\scriptsize $\mathbf{F}_{\mathrm{ms}}$}\\{\scriptsize $64{\times}14{\times}14$}};
+
+% --- 3. Pose-Conditioned FiLM, Component Spatial Attention, Visibility ---
+\node[bmod, text width=2.65cm, minimum height=1.12cm] (pose) at (9.85, 3.15)
+  {\textbf{Aux Pose Heads}\\$\hat{\mathbf{p}}_{\theta}\,(8),\; \hat{\mathbf{p}}_{\phi}\,(3)$\\{\scriptsize $\mathrm{sg}(\mathbf{p}_{\mathrm{pose}})\in\mathbb{R}^{11}$}};
+
+\node[bmod, text width=4.45cm, minimum height=1.15cm] (film) at (15.40, 3.15)
+  {\textbf{Zero-Init FiLM Gate}\\$(1{+}\tanh\boldsymbol{\gamma})\odot\mathbf{s}+\boldsymbol{\beta}$\\{\scriptsize $6{\times}6$ Hybrid Grid ($\mathbf{s}\in\mathbb{R}^{2304}$)}};
+
+\node[bmod, text width=4.45cm, minimum height=1.25cm] (partattn) at (15.40, 0.80)
+  {\textbf{Component Spatial Attention}\\$A_1,\dots,A_5 \in [0,1]^{14\times 14}$\\{\scriptsize $\mathbf{f}_k = \sum_{h,w} A_k \odot \mathbf{F}_{\mathrm{ms}} \in \mathbb{R}^{64}$}};
+
+\node[bmod, text width=4.45cm, minimum height=1.08cm] (vis) at (15.40, -2.15)
+  {\textbf{Visibility Prediction Head}\\$\hat{\mathbf{v}} = \sigma(\mathrm{MLP}([\mathbf{g};\,\mathbf{p}_{\mathrm{pose}}]))$\\{\scriptsize $\hat{\mathbf{v}} \in [0,1]^5$}};
+
+% --- 4. Disentangled Heads & Loss ---
+\node[op] (hcat) at (19.05, 1.98) {$[\cdot;\cdot]$};
+\node[mod, text width=2.65cm, minimum height=2.25cm, draw=ink, line width=0.85pt] (heads) at (21.30, 1.98)
+  {\textbf{5 Disentangled}\\\textbf{MLP Heads}\\[4pt]
+   {\scriptsize $\hat{y}_{\mathrm{FL}},\;\hat{y}_{\mathrm{FR}}$}\\
+   {\scriptsize $\hat{y}_{\mathrm{RL}},\;\hat{y}_{\mathrm{RR}},\;\hat{y}_{\mathrm{hood}}$}\\[4pt]
+   {\scriptsize $[\tilde{\mathbf{s}};\,\mathbf{f}_k]\in\mathbb{R}^{2368}$}};
+
+\node[tmod, text width=3.55cm, minimum height=1.08cm] (loss) at (20.75, -2.15)
+  {\textbf{Multi-Task Objective}\\[2pt]
+   {\scriptsize $\mathcal{L}_{\mathrm{cls}} + 0.35\mathcal{L}_{\mathrm{pose}}$}\\
+   {\scriptsize $+ 0.20\mathcal{L}_{\mathrm{vis}} + 0.25\mathcal{L}_{\mathrm{mask}}$}};
+
+% --- 5. Training-Only Counterfactual Supervision (cleanly separated at bottom-left) ---
+\node[tmod, text width=6.90cm, minimum height=1.08cm] (oracle) at (6.80, -2.15)
+  {\textbf{Training-Only Counterfactual Supervision} {\scriptsize (Zero Inference Cost)}\\[2pt]
+   {\scriptsize Pixel-Diff Masks $\mathbf{M}_k \in [0,1]^{14\times 14}$ \& Physical Visibility $v_k \in [0,1]$ ($2^5{=}32$ States)}};
+
+% --- Clean Orthogonal Signal Routing (ZERO box or label crossings!) ---
+\draw[arrow] (img.east) -- (s14.west);
+\draw[arrow] (s14.east) -- (s5.west);
+\draw[arrow] (s5.east) -- (up.west);
+\draw[arrow] (up.east) -- (cat.west);
+\draw[arrow] (cat.east) -- (proj.west);
+
+% Skip F4 -> concat
+\draw[arrow] (s14.north) -- ++(0, 0.48) -| (cat.north);
+
+% GAP(F5) = g -> Pose (top)
+\draw[arrow] (s5.north) |- (pose.west) node[pos=0.58, above, font=\scriptsize] {$\mathbf{g}=\mathrm{GAP}(\tilde{\mathbf{F}}_5)$};
+\draw[arrow] (pose.east) -- (film.west) node[pos=0.45, above, font=\scriptsize] {$\mathbf{p}_{\mathrm{pose}}$};
+
+% Dedicated clean vertical bus at x=12.60 for p_pose -> PartAttn & Visibility
+\draw[arrow] (12.60, 3.15) -- (12.60, 1.00) -- ([yshift=0.20cm]partattn.west);
+\draw[arrow] (12.60, 1.00) -- (12.60, -1.92) -- ([yshift=0.23cm]vis.west);
+
+% F_ms -> FiLM via open channel y=1.98 (never touches film text!) & F_ms -> PartAttn
+\draw[arrow] (proj.north) -- (11.15, 1.98) -| ([xshift=-0.85cm]film.south);
+\draw[arrow] (proj.east) -- (partattn.west);
+
+% Global g -> Visibility (routed cleanly through open gap at y=-0.62, never grazes oracle!)
+\draw[arrow] (s5.south) -- (6.95, -0.62) -| (12.82, -2.38) -- ([yshift=-0.23cm]vis.west);
+
+% FiLM & PartAttn -> Concat -> 5 Heads
+\draw[arrow] (film.east) -| (hcat.north) node[pos=0.30, above, font=\scriptsize] {$\tilde{\mathbf{s}}$};
+\draw[arrow] (partattn.east) -| (hcat.south) node[pos=0.30, below, font=\scriptsize] {$\mathbf{f}_1\dots\mathbf{f}_5$};
+\draw[arrow] (hcat.east) -- (heads.west);
+
+% Training-Only Dashed Supervision Arrows (clean open channels, zero border touches)
+\draw[darrow] (oracle.east) -- (vis.west) node[pos=0.46, below, font=\scriptsize, text=crim] {$\mathcal{L}_{\mathrm{vis}}$};
+\draw[darrow] ([xshift=2.55cm]oracle.north) -- (9.35, -1.12) -| ([xshift=-0.35cm]partattn.south)
+  node[pos=0.80, right, font=\scriptsize, text=crim] {$\mathcal{L}_{\mathrm{mask}}$};
+\draw[darrow] (vis.east) -- (loss.west);
+\draw[darrow] (heads.south) -- (loss.north);
+\end{tikzpicture}%
+}
+"""
+
+
 def build_arxiv_tex() -> str:
     return rf"""\documentclass[11pt,a4paper]{{article}}
 
@@ -195,6 +315,14 @@ def build_arxiv_tex() -> str:
 \usepackage{{booktabs}}
 \usepackage{{multirow}}
 \usepackage{{xcolor}}
+\usepackage{{tikz}}
+\usetikzlibrary{{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric}}
+\definecolor{{ink}}{{HTML}}{{1E242B}}
+\definecolor{{slatebg}}{{HTML}}{{F5F6F8}}
+\definecolor{{navy}}{{HTML}}{{1F4E79}}
+\definecolor{{navybg}}{{HTML}}{{EEF3F8}}
+\definecolor{{crim}}{{HTML}}{{8E2A2A}}
+\definecolor{{crimbg}}{{HTML}}{{FCF2F2}}
 \usepackage[numbers,sort&compress]{{natbib}}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{{hyperref}}
 
@@ -246,8 +374,8 @@ Modern lightweight vision baselines include ResNet \cite{{he2016resnet}} and Mob
 
 \begin{{figure}}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{{figures/fig1_architecture_pascan_v2.png}}
-\caption{{Architecture of Multi-Scale PA-SCAN v2 integrating verified $100\%$-retention \texttt{{full\_vehicle}} ROI + 5-channel CoordConv, a 5-stage strided residual backbone ($0.867$--$0.875\text{{ GMACs}}$), unit-centered residual CBAM, zero-initialized pose-conditioned FiLM, component-specific spatial attention ($A_1\dots A_5$), visibility prediction ($\hat{{\mathbf{{v}}}}$), and five disentangled classifier heads. Counterfactual masks $M_k$ and visibility ratios $v_k$ are used exclusively during training (zero inference overhead).}}
+{TIKZ_P1_ARCH}
+\caption{{Architecture of Multi-Scale PA-SCAN v2 integrating verified $100\%$-retention \texttt{{full\_vehicle}} ROI + 5-channel CoordConv, a 5-stage strided residual backbone ($0.867$--$0.875\text{{ GMACs}}$), unit-centered residual CBAM, zero-initialized pose-conditioned FiLM, component-specific spatial attention ($A_1\dots A_5$), visibility prediction ($\hat{{\mathbf{{v}}}}$), and five disentangled classifier heads. Counterfactual masks $\mathbf{{M}}_k$ and visibility ratios $v_k$ (dashed crimson) supervise training exclusively with zero inference overhead.}}
 \label{{fig:arch}}
 \end{{figure}}
 
@@ -549,7 +677,7 @@ def main():
     (ARXIV_DIR / "figures").mkdir(parents=True)
 
     fig_names = [
-        "fig1_architecture_pascan_v2.png",
+        "thumb_input_crop.png",
         "fig2_dataset_roi_visual.png",
         "fig3_counterfactual_visibility.png",
         "fig2_roi_and_ablation.png",

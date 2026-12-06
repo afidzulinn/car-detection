@@ -36,12 +36,91 @@ ARXIV_DIR = PAPERS_DIR / "submissions" / "paper2_arxiv_vlm"
 TARBALL_PATH = PAPERS_DIR / "submissions" / "paper2_arxiv_vlm_upload.tar.gz"
 
 PAPER2_FIGURES = [
-    "fig_p2_cascade_architecture.png",
+    "thumb_input_crop.png",
     "fig_p2_cross_paradigm_crossover.png",
     "fig_p2_hallucination_grounding.png",
     "fig_p2_cascade_frontier.png",
     "fig3_counterfactual_visibility.png",
 ]
+
+TIKZ_P2_CASCADE = r"""
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Latex,
+  line cap=round,
+  line join=round,
+  arrow/.style={->, draw=ink, line width=0.8pt},
+  darrow/.style={->, draw=crim, line width=0.75pt, densely dashed},
+  mod/.style={draw=ink, line width=0.75pt, fill=slatebg, align=center, inner sep=5pt, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  bmod/.style={draw=navy, line width=0.75pt, fill=navybg, align=center, inner sep=5pt, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  tmod/.style={draw=crim, line width=0.75pt, densely dashed, fill=crimbg, align=center, inner sep=5pt, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  gate/.style={diamond, aspect=1.75, draw=navy, line width=0.85pt, fill=white, align=center, inner sep=2pt, font=\scriptsize},
+  lbl/.style={font=\scriptsize, text=ink!85, align=center}
+]
+% --- Input ---
+\node[inner sep=0pt, draw=ink, line width=0.85pt] (img) at (0.80, 1.05)
+  {\includegraphics[width=1.45cm,height=1.45cm]{figures/thumb_input_crop.png}};
+\node[lbl, anchor=north] at (0.80, 0.22) {Cropped ROI $I_{\mathrm{ROI}}$\\$224{\times}224$ ({\scriptsize T0/T1/T2/T6})};
+
+% --- Tier 1: Fast Specialist CNN ---
+\node[bmod, text width=3.65cm, minimum height=1.60cm] (t1) at (4.65, 1.05)
+  {\textbf{Tier 1: Specialist CNN}\\\textbf{PA-SCAN v2} {\scriptsize ($7.64\mathrm{M}$)}\\[3pt]
+   {\scriptsize $6.01\,\mathrm{ms} \;\cdot\; 48.5\,\mathrm{MB}$ VRAM}\\
+   {\scriptsize Emits $\mathbf{p},\,\hat{\mathbf{v}},\,A_1\dots A_5$}};
+
+% --- Risk & Visibility Decision Gate ---
+\node[gate] (router) at (9.35, 1.05)
+  {$\min_k \hat{v}_k < \gamma_v$\\$\lor\;\min_k|p_k{-}\tau_k^*|<\delta_m$};
+\node[lbl, anchor=north] at (9.35, -0.18) {Escalation Gate $g(I)\in\{0,1\}$};
+
+% --- Fast Accept Path (Top) ---
+\node[mod, text width=5.45cm, minimum height=1.18cm] (fast) at (16.15, 3.60)
+  {\textbf{Fast Specialist Accept} {\scriptsize ($1{-}\alpha$ frames)}\\[3pt]
+   {\scriptsize Direct 5-bit state $\hat{\mathbf{y}}^{\mathrm{CNN}} \;\cdot\; 0.00\%$ CFR $\;\cdot\;$ Zero VLM call}};
+
+% --- Escalated Foundation Tiers (Middle & Bottom, generous 0.85cm spacing) ---
+\node[bmod, text width=5.45cm, minimum height=1.18cm] (clip) at (16.15, 1.45)
+  {\textbf{Tier 2a: CLIP ViT-B/32 Probe} {\scriptsize ($151\mathrm{M}$)}\\[3pt]
+   {\scriptsize $13.8\,\mathrm{ms} \;\cdot\; 590\,\mathrm{MB} \;\cdot\; +19.7\%$ T1, $+16.1\%$ T2}};
+
+\node[bmod, text width=5.45cm, minimum height=1.18cm] (vlm) at (16.15, -0.70)
+  {\textbf{Tier 2b: SmolVLM-500M LoRA} {\scriptsize ($508\mathrm{M}$)}\\[3pt]
+   {\scriptsize $1668\,\mathrm{ms} \;\cdot\; 1226\,\mathrm{MB} \;\cdot\;$ JSON $0\%$ FVR (vs.\ $100\%$ ZS)}};
+
+\node[tmod, text width=5.45cm, minimum height=1.18cm] (gdino) at (16.15, -2.85)
+  {\textbf{Tier 3 Audit: Grounding DINO} {\scriptsize ($172\mathrm{M}$)}\\[3pt]
+   {\scriptsize $1775\,\mathrm{ms} \;\cdot\; 828\,\mathrm{MB} \;\cdot\; 4.41\%$ mIoU vs.\ $\mathbf{M}_k$}};
+
+% --- Component-Selective Merge & Output ---
+\node[mod, text width=3.45cm, minimum height=2.55cm, draw=ink, line width=0.85pt] (out) at (21.75, 1.45)
+  {\textbf{Component-Selective}\\\textbf{Override \& Audit}\\[5pt]
+   {\scriptsize Override only low-$\hat{v}_k$}\\
+   {\scriptsize or low-margin bits}\\[5pt]
+   {\scriptsize $\mathbb{E}[t]{=}t_{\mathrm{CNN}}{+}\alpha\,t_{\mathrm{VLM}}$}\\
+   {\scriptsize Audit: FVR, CFR, FOHR}};
+
+% --- Routing Arrows ---
+\draw[arrow] (img.east) -- (t1.west);
+\draw[arrow] (t1.east) -- (router.west);
+
+% Fast path (No escalation)
+\draw[arrow] (router.north) |- (fast.west) node[pos=0.72, above, font=\scriptsize\bfseries] {No ($1{-}\alpha$)};
+
+% Escalation path (Yes)
+\draw[arrow] (router.east) -- (12.70, 1.05) node[midway, above, font=\scriptsize\bfseries, text=navy] {Yes ($\alpha$)};
+\draw[arrow] (12.70, 1.05) |- (clip.west);
+\draw[arrow] (12.70, 1.05) |- (vlm.west);
+\draw[darrow] (12.70, 1.05) |- (gdino.west);
+
+% Outputs -> Merge
+\draw[arrow] (fast.east)  -| ([xshift=-0.50cm]out.north);
+\draw[arrow] (clip.east)  -- (out.west);
+\draw[arrow] (vlm.east)   -| ([xshift=-0.50cm]out.south);
+\draw[darrow] (gdino.east) -| ([xshift=0.50cm]out.south);
+\end{tikzpicture}%
+}
+"""
 
 VERIFIED_BIB_P2 = r"""@article{wang2022mobility,
   author  = {Wang, Ziran and Gupta, Rohit and Han, Kyungtae and Wang, Haoxin and Ganlath, Akila and Ammar, Nejib and Tiwari, Prashant},
@@ -285,6 +364,14 @@ def build_tex(p2: dict, full: dict, v2_hw: dict, gcam: dict) -> str:
 \usepackage{{booktabs}}
 \usepackage{{multirow}}
 \usepackage{{xcolor}}
+\usepackage{{tikz}}
+\usetikzlibrary{{arrows.meta,positioning,calc,shapes.geometric}}
+\definecolor{{ink}}{{HTML}}{{1E242B}}
+\definecolor{{slatebg}}{{HTML}}{{F5F6F8}}
+\definecolor{{navy}}{{HTML}}{{1F4E79}}
+\definecolor{{navybg}}{{HTML}}{{EEF3F8}}
+\definecolor{{crim}}{{HTML}}{{8E2A2A}}
+\definecolor{{crimbg}}{{HTML}}{{FCF2F2}}
 \usepackage[numbers,sort&compress]{{natbib}}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{{hyperref}}
 
@@ -337,8 +424,8 @@ Confidence calibration \cite{{guo2017calibration}} and selective classification 
 
 \begin{{figure}}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{{figures/fig_p2_cascade_architecture.png}}
-\caption{{Visibility-Gated Hybrid Cascade uniting fast specialist CNN inference (Multi-Scale PA-SCAN v2, {f2(lat_pa)}\,ms, {f2(vram_pa)}\,MB VRAM) with selective escalation of occluded or low-margin frames to foundation Vision-Language Models and open-vocabulary spatial grounding.}}
+{TIKZ_P2_CASCADE}
+\caption{{Visibility-Gated Hybrid Cascade and cross-paradigm audit uniting fast specialist CNN inference (Multi-Scale PA-SCAN v2, {f2(lat_pa)}\,ms, {f2(vram_pa)}\,MB VRAM) with selective escalation of occluded, low-margin, or out-of-distribution frames to CLIP ViT-B/32 Probe, response-masked SmolVLM-500M LoRA, and Grounding DINO Swin-T spatial grounding audit.}}
 \label{{fig:p2_cascade}}
 \end{{figure}}
 

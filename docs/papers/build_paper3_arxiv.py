@@ -34,12 +34,103 @@ ARXIV_DIR = PAPERS_DIR / "submissions" / "paper3_arxiv_synctwin"
 TARBALL_PATH = PAPERS_DIR / "submissions" / "paper3_arxiv_synctwin_upload.tar.gz"
 
 PAPER3_FIGURES = [
-    "fig_p3_synctwin_system.png",
+    "thumb_input_crop.png",
     "fig_p3_concurrency_scaling.png",
     "fig_p3_hysteresis_tradeoff.png",
     "fig_p3_adaptive_roi_recovery.png",
     "fig2_dataset_roi_visual.png",
 ]
+
+TIKZ_P3_SYSTEM = r"""
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Latex,
+  line cap=round,
+  line join=round,
+  arrow/.style={->, draw=ink, line width=0.8pt},
+  farrow/.style={->, draw=navy, line width=0.75pt, densely dashed},
+  mod/.style={draw=ink, line width=0.75pt, fill=slatebg, align=center, inner sep=5pt, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  bmod/.style={draw=navy, line width=0.75pt, fill=navybg, align=center, inner sep=5pt, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  lane/.style={draw=ink!70, line width=0.55pt, fill=white, align=center, inner sep=2.5pt, font=\scriptsize},
+  lbl/.style={font=\scriptsize, text=ink!85, align=center}
+]
+% --- 1. Multi-Client Capture ---
+\node[inner sep=0pt, draw=ink, line width=0.85pt] (img) at (0.85, 1.40)
+  {\includegraphics[width=1.40cm,height=1.40cm]{figures/thumb_input_crop.png}};
+\node[mod, text width=2.45cm, minimum height=1.12cm] (mv3) at (0.85, -0.65)
+  {\textbf{Chrome MV3}\\\textbf{Capture Client}\\{\scriptsize Least-Privilege, Anti-Loop}};
+\node[lbl, anchor=south] at (0.85, 2.20) {Live Streams\\$\texttt{veh}_1 \dots \texttt{veh}_K$};
+
+% --- 2. Hardened FastAPI Ingress & SessionStateStore ---
+\node[mod, text width=3.65cm, minimum height=3.25cm] (ing) at (5.35, 0.40) {};
+\node[font=\footnotesize\bfseries, text=ink] at (5.35, 1.68) {FastAPI Gateway};
+\node[font=\scriptsize, text=ink!75] at (5.35, 1.28) {CORS Allowlist $\;\cdot\;$ HTTP 503};
+\node[lane, minimum width=2.85cm] (s1) at (5.35, 0.68) {\texttt{SessionStateStore[veh\_1]}};
+\node[lane, minimum width=2.85cm] (s2) at (5.35, 0.12) {\texttt{SessionStateStore[veh\_2]}};
+\node[font=\scriptsize, text=ink!65] at (5.35, -0.32) {$\vdots$};
+\node[lane, minimum width=2.85cm] (sk) at (5.35, -0.76) {\texttt{SessionStateStore[veh\_K]}};
+\node[lbl, anchor=north] at (5.35, -1.34) {$0.00\%$ Cross-Session Contam.};
+
+% --- 3. Stream-Calibrated Adaptive ROI ---
+\node[bmod, text width=3.05cm, minimum height=1.50cm] (roi) at (10.15, 1.40)
+  {\textbf{Stream-Calibrated}\\\textbf{Adaptive ROI}\\[2pt]
+   {\scriptsize Running Median Drift}\\
+   {\scriptsize $(\widehat{\Delta x},\,\widehat{\Delta y},\,\hat{s})$}};
+\node[mod, text width=3.05cm, minimum height=0.88cm] (ref) at (10.15, -1.05)
+  {\textbf{Unlabeled Train Ref.}\\{\scriptsize $(c_x^{\mathrm{ref}}, c_y^{\mathrm{ref}}, d^{\mathrm{ref}})$}};
+
+% --- 4. FP16 AMP Inference ---
+\node[bmod, text width=2.75cm, minimum height=1.50cm] (inf) at (14.25, 1.40)
+  {\textbf{PA-SCAN v2}\\\textbf{(FP16 AMP)}\\[2pt]
+   {\scriptsize $12.76\,\mathrm{ms}$ E2E ($71.4$ FPS)}\\
+   {\scriptsize Peak $93.1$ FPS @ 4 streams}};
+
+% --- 5. Dual-Threshold Hysteresis with ACTUAL drawn hysteresis transfer curve! ---
+\node[bmod, text width=4.75cm, minimum height=3.25cm] (hyst) at (19.60, 0.40) {};
+\node[font=\footnotesize\bfseries, text=navy] at (19.60, 1.68) {Temporal Hysteresis};
+\node[font=\scriptsize, text=ink!80] at (19.60, 1.28) {3-Frame Buf.\ + Deadband $\Delta{=}0.16$};
+
+% Embedded vector hysteresis loop diagram cleanly separated below subtitle
+\begin{scope}[shift={(18.20,-0.80)}, x=1.0cm, y=0.92cm]
+  \draw[->, draw=ink!70, line width=0.55pt] (0, 0) -- (2.80, 0) node[right, font=\tiny] {$\bar{p}$};
+  \draw[->, draw=ink!70, line width=0.55pt] (0, 0) -- (0, 1.25) node[above, font=\tiny] {$s_t$};
+  \node[left, font=\tiny] at (0, 0.08) {$0$};
+  \node[left, font=\tiny] at (0, 0.98) {$1$};
+  % Deadband shading
+  \fill[navy!12] (0.95, 0) rectangle (1.75, 1.00);
+  \draw[densely dotted, draw=ink!55] (0.95, 0) -- (0.95, 1.02) node[below=1.02cm, font=\tiny] {$\tau_{\mathrm{c}}$};
+  \draw[densely dotted, draw=ink!55] (1.75, 0) -- (1.75, 1.02) node[below=1.02cm, font=\tiny] {$\tau_{\mathrm{o}}$};
+  % Lower & upper branches with directional arrows
+  \draw[draw=navy, line width=1.05pt] (0.05, 0.08) -- (1.75, 0.08);
+  \draw[->, draw=navy, line width=1.05pt] (1.75, 0.08) -- (1.75, 0.98);
+  \draw[draw=navy, line width=1.05pt] (2.60, 0.98) -- (0.95, 0.98);
+  \draw[->, draw=navy, line width=1.05pt] (0.95, 0.98) -- (0.95, 0.08);
+  \node[font=\tiny, text=navy] at (1.35, 0.53) {$\Delta$};
+\end{scope}
+\node[lbl, anchor=north] at (19.60, -1.34) {$3.85\times$--$4.28\times$ Flip Suppression};
+
+% --- 6. Live 3D Digital Twin Output ---
+\node[mod, text width=2.95cm, minimum height=2.25cm, draw=ink, line width=0.85pt] (twin) at (24.85, 0.40)
+  {\textbf{3D Digital Twin}\\\textbf{\& Telemetry}\\[5pt]
+   {\scriptsize Synchronized 5-Part Rig}\\
+   {\scriptsize $p_{t,k} = P(\mathrm{OPEN})$}\\
+   {\scriptsize $c_{t,k}$ (Class Conf.)}};
+
+% --- Arrows (spacious gaps so every label floats in clean open whitespace) ---
+\draw[arrow] (img.south) -- (mv3.north);
+\draw[arrow] (mv3.east) -- ++(0.35, 0) |- (ing.west) node[pos=0.68, above, font=\scriptsize] {WS};
+\draw[arrow] (ing.east) |- (roi.west);
+\draw[farrow] (ref.north) -- (roi.south);
+\draw[arrow] (roi.east) -- (inf.west);
+\draw[arrow] (inf.east) -- ([yshift=1.00cm]hyst.west) node[midway, above, font=\scriptsize] {$\mathbf{p}_t, \hat{\mathbf{v}}_t$};
+\draw[arrow] (hyst.east) -- (twin.west) node[midway, above, font=\scriptsize] {$\mathbf{s}_t^{(v)}$};
+
+% Feedback arrow for stream-level foreground drift accumulation
+\draw[farrow] (roi.north) -- ++(0, 0.48) -| ([xshift=-0.95cm]roi.north) node[pos=0.25, above, font=\scriptsize, text=navy] {Running Median Update};
+\end{tikzpicture}%
+}
+"""
 
 VERIFIED_BIB_P3 = r"""@article{wang2022mobility,
   author  = {Wang, Ziran and Gupta, Rohit and Han, Kyungtae and Wang, Haoxin and Ganlath, Akila and Ammar, Nejib and Tiwari, Prashant},
@@ -182,6 +273,12 @@ MAIN_TEX_P3 = r"""\documentclass[11pt,a4paper]{article}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\definecolor{ink}{HTML}{1E242B}
+\definecolor{slatebg}{HTML}{F5F6F8}
+\definecolor{navy}{HTML}{1F4E79}
+\definecolor{navybg}{HTML}{EEF3F8}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
@@ -237,8 +334,8 @@ Dual-threshold hysteresis---classically introduced to computer vision in Canny's
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{figures/fig_p3_synctwin_system.png}
-\caption{End-to-end architecture of \textbf{SyncTwin-Vision}, integrating least-privilege Chrome MV3 frame capture, hardened FastAPI WebSocket ingestion with per-\texttt{vehicle\_id} \texttt{SessionStateStore} isolation, Stream-Calibrated Adaptive ROI framing, FP16 AMP Multi-Scale PA-SCAN v2 inference, Dual-Threshold Temporal Hysteresis debouncing, and real-time 3D Digital Twin telemetry.}
+@@TIKZ_P3_SYSTEM@@
+\caption{End-to-end architecture of \textbf{SyncTwin-Vision}, integrating least-privilege Chrome MV3 frame capture, hardened FastAPI WebSocket ingestion with per-\texttt{vehicle\_id} \texttt{SessionStateStore} isolation ($0.00\%$ cross-session contamination), unsupervised Stream-Calibrated Adaptive ROI framing, FP16 AMP Multi-Scale PA-SCAN v2 inference ($12.76\text{ ms}$ median E2E, $93.1\text{ FPS}$ peak aggregate), Dual-Threshold Temporal Hysteresis debouncing ($\Delta=0.16$), and real-time 3D Digital Twin telemetry.}
 \label{fig:p3_system}
 \end{figure}
 
@@ -483,7 +580,7 @@ def main():
         shutil.copy2(src, dst_figs / fname)
 
     (ARXIV_DIR / "references.bib").write_text(VERIFIED_BIB_P3.strip() + "\n", encoding="utf-8")
-    (ARXIV_DIR / "main.tex").write_text(MAIN_TEX_P3.strip() + "\n", encoding="utf-8")
+    (ARXIV_DIR / "main.tex").write_text(MAIN_TEX_P3.replace("@@TIKZ_P3_SYSTEM@@", TIKZ_P3_SYSTEM.strip()).strip() + "\n", encoding="utf-8")
 
     # Compile via MiKTeX pdflatex + bibtex
     pdflatex = ["pdflatex", "--enable-installer", "-interaction=nonstopmode", "main.tex"]
